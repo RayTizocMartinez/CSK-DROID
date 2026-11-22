@@ -43,6 +43,7 @@
     var stats = c.type === 'comic' ? '<b class="tc-p">' + c.punch + '</b><b class="tc-n">' + c.nerve + '</b>' : '';
     return '<div class="' + cls + '" data-id="' + esc(id) + '">' +
       artHTML(id, c.name) +
+      (c.rarity === 'headliner' || c.rarity === 'legend' ? '<i class="tc-holo"></i>' : '') +
       '<b class="tc-cost">' + cost + '</b>' +
       '<div class="tc-name">' + esc(c.name) + '</div>' +
       '<div class="tc-text' + (((c.ability || '').length + (c.text || '').length) > 80 ? ' long' : '') + '">' + (c.ability ? '<b>' + esc(c.ability) + '.</b> ' : '') + esc(c.text) + '</div>' +
@@ -146,8 +147,28 @@
       }
       function zoom(id, note) {
         var z = OS.el('div', 'tc-zoom', cardHTML(id, { cls: 'big' }) + (note ? '<div class="tc-znote">' + esc(note) + '</div>' : ''));
-        z.onclick = function () { z.remove(); };
+        var gone = false;
+        function bye() { gone = true; window.removeEventListener('deviceorientation', onTilt); z.remove(); }
+        z.onclick = bye;
         root.appendChild(z);
+        // holo cards catch the light as you drag across them or tilt the phone
+        var card = z.querySelector('.tc-card'), holo = card && card.querySelector('.tc-holo');
+        function lean(fx, fy) {   // fx, fy: 0..1 across the card
+          fx = Math.max(0, Math.min(1, fx)); fy = Math.max(0, Math.min(1, fy));
+          card.style.transform = 'perspective(700px) rotateY(' + ((fx - 0.5) * 18).toFixed(1) + 'deg) rotateX(' + ((0.5 - fy) * 18).toFixed(1) + 'deg)';
+          if (holo) { holo.style.setProperty('--mx', (fx * 100).toFixed(1) + '%'); holo.style.setProperty('--my', (fy * 100).toFixed(1) + '%'); }
+        }
+        function onMove(e) {
+          var r = card.getBoundingClientRect(), p = e.touches ? e.touches[0] : e;
+          lean((p.clientX - r.left) / r.width, (p.clientY - r.top) / r.height);
+        }
+        function onTilt(e) { if (gone || e.gamma == null) return; lean(0.5 + e.gamma / 50, 0.5 + (e.beta - 45) / 50); }
+        if (card) {
+          card.addEventListener('pointermove', onMove);
+          card.addEventListener('touchmove', function (e) { onMove(e); e.preventDefault(); }, { passive: false });
+          card.addEventListener('pointerleave', function () { card.style.transform = ''; });
+          if (holo) window.addEventListener('deviceorientation', onTilt);
+        }
       }
 
       /* =================== COLLECTION =================== */

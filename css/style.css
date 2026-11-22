@@ -4,6 +4,8 @@
    ===================================================================== */
 @font-face { font-family: 'Droid Sans'; src: url('../media/fonts/DroidSans.ttf') format('truetype'); font-weight: 400; font-display: swap; }
 @font-face { font-family: 'Droid Sans'; src: url('../media/fonts/DroidSans-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+/* CSK TCG stat numbers: drop media/fonts/card-stats.woff2 (or .ttf) in and it's used; until then Impact */
+@font-face { font-family: 'CardStats'; src: url('../media/fonts/card-stats.woff2') format('woff2'), url('../media/fonts/card-stats.ttf') format('truetype'); font-display: swap; }
 
 :root {
   --font: 'Droid Sans', Roboto, 'Segoe UI', Helvetica, Arial, sans-serif;
@@ -696,7 +698,7 @@ video.lw-preview { object-fit: cover; }
 .tc-earn { font-size: 12px; line-height: 1.45; color: #aaa; margin-top: 12px; padding: 8px 10px; border: 1px dashed #3d3355; border-radius: 6px; }
 .tc-earn b { color: #f2b01e; }
 /* cards */
-.tc-card { --rc: #9aa3ad; position: relative; width: 150px; aspect-ratio: 5 / 7; border-radius: 9px; background: linear-gradient(#2b2b33, #17171c); border: 3px solid var(--rc); box-shadow: 0 3px 10px #000, inset 0 0 0 1px #000; overflow: hidden; color: #fff; flex: none; }
+.tc-card { --rc: #9aa3ad; position: relative; width: 150px; aspect-ratio: 5 / 7; border-radius: 9px; background: url('../media/cards/card-bg.jpg') center / cover no-repeat, linear-gradient(#2b2b33, #17171c); border: 3px solid var(--rc); box-shadow: 0 3px 10px #000, inset 0 0 0 1px #000; overflow: hidden; color: #fff; flex: none; }
 .tc-card.r-feature, .tb-tok.r-feature, .tb-hcard.r-feature, .tc-dline.r-feature { --rc: #3b8fe8; }
 .tc-card.r-headliner, .tb-tok.r-headliner, .tb-hcard.r-headliner, .tc-dline.r-headliner { --rc: #a24be0; }
 .tc-card.r-legend, .tb-tok.r-legend, .tb-hcard.r-legend, .tc-dline.r-legend { --rc: #f2b01e; }
@@ -705,7 +707,7 @@ video.lw-preview { object-fit: cover; }
 .tc-art::before { content: attr(data-ini); position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font: 900 28px Impact, "Arial Black", sans-serif; color: #ffffff2e; }
 .tc-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tc-card .tc-art { position: absolute; left: 8%; right: 8%; top: 3.5%; aspect-ratio: 1 / 1; border-radius: 5px; border: 1px solid #000; } /* square, so 512x512 art shows whole */
-.tc-cost { position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7fd0ff, #1b62c9); border: 2px solid #0b2350; color: #fff; font: 900 15px/22px Impact, "Arial Black", sans-serif; text-align: center; text-shadow: 0 1px 2px #000; z-index: 2; }
+.tc-cost { position: absolute; top: 2px; left: 2px; width: 26px; height: 26px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #7fd0ff, #1b62c9); border: 2px solid #0b2350; color: #fff; font: 900 15px/22px 'CardStats', Impact, "Arial Black", sans-serif; text-align: center; text-shadow: 0 1px 2px #000; z-index: 2; }
 .cheap > .tc-cost { background: radial-gradient(circle at 35% 30%, #9cff9c, #1f9a3a); }
 .tc-name { position: absolute; left: 4%; right: 4%; top: 63.5%; padding: 3px 4px; background: linear-gradient(#3a3a46, #222); border: 1px solid #000; border-radius: 3px; font-size: 12px; font-weight: bold; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tc-text { position: absolute; left: 6%; right: 6%; top: 73%; bottom: 9%; font-size: 9px; line-height: 1.12; color: #ddd; text-align: center; overflow: hidden; }
@@ -714,7 +716,7 @@ video.lw-preview { object-fit: cover; }
 .tc-card.big .tc-text.long { font-size: 11.5px; }
 .tc-card.sm .tc-text.long { font-size: 4.9px; }
 .tc-rar { position: absolute; left: 0; right: 0; bottom: 2.5%; font-size: 7px; text-align: center; color: var(--rc); text-transform: uppercase; letter-spacing: .5px; font-weight: bold; }
-.tc-p, .tc-n { position: absolute; bottom: 2px; width: 26px; height: 26px; border-radius: 50%; color: #fff; font: 900 15px/22px Impact, "Arial Black", sans-serif; text-align: center; text-shadow: 0 1px 2px #000; border: 2px solid #000; z-index: 2; }
+.tc-p, .tc-n { position: absolute; bottom: 2px; width: 26px; height: 26px; border-radius: 50%; color: #fff; font: 900 15px/22px 'CardStats', Impact, "Arial Black", sans-serif; text-align: center; text-shadow: 0 1px 2px #000; border: 2px solid #000; z-index: 2; }
 .tc-p { left: 2px; background: radial-gradient(circle at 35% 30%, #ffb15a, #c8501a); }
 .tc-n { right: 2px; background: radial-gradient(circle at 35% 30%, #ff6b6b, #a8121b); }
 .tc-p.up, .tc-n.up { color: #7dff7d; }
@@ -853,7 +855,7 @@ video.lw-preview { object-fit: cover; }
 .tb-hcard .tc-p, .tb-hcard .tc-n { width: 17px; height: 17px; font-size: 10px; line-height: 14px; bottom: -4px; border-width: 1.5px; }
 .tb-hcard .tc-p { left: -4px; } .tb-hcard .tc-n { right: -4px; }
 .tc-bit { position: absolute; bottom: 2px; left: 0; right: 0; text-align: center; font-size: 8px; color: #b9a8d6; }
-.tc-float { position: absolute; z-index: 40; transform: translate(-50%, -50%); font: 900 20px Impact, sans-serif; pointer-events: none; animation: tc-float 1s ease-out forwards; text-shadow: 0 2px 3px #000, 0 0 2px #000; white-space: nowrap; }
+.tc-float { position: absolute; z-index: 40; transform: translate(-50%, -50%); font: 900 20px 'CardStats', Impact, sans-serif; pointer-events: none; animation: tc-float 1s ease-out forwards; text-shadow: 0 2px 3px #000, 0 0 2px #000; white-space: nowrap; }
 .tc-float.dmg { color: #ff4b4b; }
 .tc-float.dmg.big { font-size: 28px; }
 .tc-float.out { color: #fff; font-size: 16px; letter-spacing: 1px; }
@@ -992,3 +994,29 @@ video.lw-preview { object-fit: cover; }
 .td-big i { width: 34px; height: 20px; }
 .td-go { margin-top: 10px; width: 100%; border: 0; border-radius: 8px; padding: 12px; font: bold 18px "Droid Sans", Roboto, Arial, sans-serif; color: #fff; background: linear-gradient(#ffcf3a, #e09a00); box-shadow: 0 3px 0 #9a6a00; letter-spacing: 2px; }
 .td-go:active { transform: translateY(2px); box-shadow: 0 1px 0 #9a6a00; }
+
+
+/* ---------- CSK TCG holo: headliners + legends ----------
+   Rainbow foil over the whole card plus a light streak that sweeps across.
+   The big zoomed card follows your finger (and the phone's tilt on Android).
+   Strength: the --holo numbers below (0 = off, .2 = subtle, .4 = loud). */
+.tc-holo { position: absolute; inset: 0; z-index: 1; pointer-events: none; border-radius: inherit; overflow: hidden;
+  --mx: 50%; --my: 50%;
+  background: repeating-linear-gradient(115deg, #ff5f6d 0%, #ffc371 7%, #fff36b 14%, #6bffb8 21%, #5ec8ff 28%, #b98bff 35%, #ff5f6d 42%);
+  background-size: 260% 260%; background-position: var(--mx) var(--my);
+  mix-blend-mode: color-dodge; opacity: var(--holo, .2); }
+.tc-holo::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 45%;
+  background: linear-gradient(100deg, transparent 0%, rgba(255,255,255,.0) 20%, rgba(255,255,255,.55) 50%, rgba(255,255,255,0) 80%, transparent 100%);
+  mix-blend-mode: overlay; transform: translateX(-120%) skewX(-12deg); animation: tcHoloSweep 4.2s ease-in-out infinite; }
+@keyframes tcHoloSweep { 0%, 35% { transform: translateX(-120%) skewX(-12deg); } 75%, 100% { transform: translateX(260%) skewX(-12deg); } }
+.r-legend > .tc-holo { --holo: .26; }
+.r-legend > .tc-holo::before { content: ""; position: absolute; inset: 0; opacity: .7; mix-blend-mode: overlay;
+  background-image: radial-gradient(circle, #fff 0 .6px, transparent 1.2px), radial-gradient(circle, #ffe7a0 0 .5px, transparent 1px);
+  background-size: 9px 9px, 13px 13px; background-position: 0 0, 4px 6px; }
+.r-legend > .tc-holo::after { animation-duration: 3.2s; }
+.tc-card.sm > .tc-holo::after { animation-duration: 6s; }
+.tc-card.big { transition: transform .12s ease-out; transform-style: preserve-3d; }
+.tc-card.big > .tc-holo { --holo: .24; }
+.tc-card.big.r-legend > .tc-holo { --holo: .3; }
+.tc-card.big > .tc-holo::after { animation: none; transform: none; left: calc(var(--mx) - 22%); }
+@media (prefers-reduced-motion: reduce) { .tc-holo::after { animation: none; } }
