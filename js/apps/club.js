@@ -1,5 +1,5 @@
 /* =====================================================================
-   COLD START COMEDY CLUB — run the club (internal id: club).
+   BOOKER SIMULATOR — run the club (internal id: club).
    Book comics from your CSK TCG cards, keep the room happy, clean up,
    then buy upgrades, decor, a theater, GMs and out-of-town clubs.
    Shows run in real time (10 minutes, 30 at the theater) and keep going
@@ -74,7 +74,7 @@
       save: function (s) { OS.store.set('club:save', s); },
       tickets: function () { return T ? T.tickets() : 0; },
       payTickets: function (n) { OS.emit('club-show', { tickets: n }); },     // a show you booked: paid like the other games
-      buyTickets: function (n) { if (T) T.add(n, 'Cold Start Comedy Club', true); },   // the cash-for-tickets trade
+      buyTickets: function (n) { if (T) T.add(n, 'Booker Simulator', true); },   // the cash-for-tickets trade
       notify: function (text) { OS.toast(text); }
     };
   }
@@ -82,7 +82,7 @@
   var MARKUP =
     '<div class="app cscc">' +
       '<header class="top">' +
-        '<div class="brand">COLD START<small>COMEDY CLUB</small></div>' +
+        '<div class="brand">BOOKER<small>SIMULATOR</small></div>' +
         '<div class="chips"><span class="chip" id="lvl">Level 1</span><span class="chip" id="cash">$300</span><span class="chip" id="tix">0</span></div>' +
       '</header>' +
       '<nav class="venues" id="venues" hidden></nav>' +
@@ -93,7 +93,7 @@
     '</div>';
 
   OS.registerApp({
-    id: ID, name: 'Comedy Club', icon: ICON,
+    id: ID, name: 'Booker Simulator', icon: ICON,
     launch: function (root) {
       root.innerHTML = '<div class="cscc-load">Opening the club…</div>';
       var inst = { alive: true, game: null };
