@@ -1,5 +1,5 @@
 /* =====================================================================
-   COLD START COMEDY CLUB — the simulation (no graphics, no page).
+   BOOKER SIMULATOR — the simulation (no graphics, no page).
    One tick = one second of show time. A show is 600 ticks (10 minutes),
    cleanup is 300 ticks (5 minutes). The page calls ClubSim.advance(S, secs)
    with however much real time passed, so a show keeps going while the
