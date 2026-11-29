@@ -1,5 +1,5 @@
 /* =====================================================================
-   COLD START COMEDY CLUB — the room (3D) and the screens.
+   BOOKER SIMULATOR — the room (3D) and the screens.
    Everything the game needs from the outside world goes through HOST,
    so moving into the killdroid means swapping HOST for the phone's own.
    ===================================================================== */
@@ -951,7 +951,7 @@ window.ClubGame = { mount: function (root, HOST_IN) {
     };
     wireTown(openShop);
     var bf = $('#buyFly'); if (bf) bf.onclick = function () { if (money(C, function () { return CS.buyFlyers(C); })) { save(); header(); toast('Flyers are up around town'); openShop(); } };
-    var be = $('#buyEx'); if (be) be.onclick = function () { var n = CS.exchange(S); if (n) { (HOST.buyTickets || HOST.payTickets)(n, 'Cold Start Comedy Club'); save(); header(); toast('+' + n + ' Drink Tickets'); openShop(); } };
+    var be = $('#buyEx'); if (be) be.onclick = function () { var n = CS.exchange(S); if (n) { (HOST.buyTickets || HOST.payTickets)(n, 'Booker Simulator'); save(); header(); toast('+' + n + ' Drink Tickets'); openShop(); } };
   }
   /* ----- GM cards ----- */
   function gmArt(G) {
@@ -1001,7 +1001,7 @@ window.ClubGame = { mount: function (root, HOST_IN) {
     sheet.querySelector('.x').onclick = function () { closeSheet(); render(); };
     wireTown(openTheaterShop);
     var bf = $('#buyFlyT'); if (bf) bf.onclick = function () { if (S.cash >= CS.FLYERS * 2 && !T0.flyers && T0.phase !== 'show') { S.cash -= CS.FLYERS * 2; T0.flyers = 1; save(); header(); toast('Flyers are up around town'); openTheaterShop(); } };
-    var be = $('#buyEx'); if (be) be.onclick = function () { var n = CS.exchange(S); if (n) { (HOST.buyTickets || HOST.payTickets)(n, 'Cold Start Comedy Club'); save(); header(); toast('+' + n + ' Drink Tickets'); openTheaterShop(); } };
+    var be = $('#buyEx'); if (be) be.onclick = function () { var n = CS.exchange(S); if (n) { (HOST.buyTickets || HOST.payTickets)(n, 'Booker Simulator'); save(); header(); toast('+' + n + ' Drink Tickets'); openTheaterShop(); } };
   }
   function closeSheet() { sheet.hidden = true; sheet.innerHTML = ''; }
   sheet.addEventListener('click', function (e) { if (e.target === sheet) closeSheet(); });
@@ -1253,7 +1253,7 @@ window.ClubGame = { mount: function (root, HOST_IN) {
   if (HOST.test === false) { var dv = $('.dev'); if (dv) dv.remove(); }
 
   // a show that finished while the page was closed still pays out
-  if (phaseBefore === 'show' && S.phase !== 'show' && S.last && S.last.tickets) HOST.payTickets(S.last.tickets, 'Cold Start Comedy Club');
+  if (phaseBefore === 'show' && S.phase !== 'show' && S.last && S.last.tickets) HOST.payTickets(S.last.tickets, 'Booker Simulator');
   if (theaterBefore === 'show' && S.theater && S.theater.phase !== 'show' && S.theater.last && S.theater.last.tickets) HOST.payTickets(S.theater.last.tickets, 'Cold Start Theater');
   showChairs(); applyDecor(); placeProps(); fit(); render(); updateNav(true); save();
   if (awayFrom != null && (Vs().phase !== 'show' || Vs().show.t - awayFrom >= 15)) showRecap(awayFrom);
