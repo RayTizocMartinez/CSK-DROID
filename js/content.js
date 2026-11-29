@@ -130,7 +130,7 @@ window.PHONE_CONTENT = {
     // Apps left out of this list get added after these on their own. null = an empty spot.
     icons: ["promptmachine", "oldtwitter", "barkpod", "gallery", "clikcok", "characters", "maps", "flyer", "contacts",
             "settings", "jar",
-            "csktcg", "ticketdash", "nickrun", "podstack", "flappynick", "match3", "sled", "balloons", "topple"],
+            "csktcg", "ticketdash", "club", "nickrun", "podstack", "flappynick", "match3", "sled", "balloons", "topple"],
     dock:  ["phone", "messages"],                             // left and right of the drawer tab
     // extra pictures for the Wallpapers picker (long-press the home screen).
     // Anything named wallpaper-1.jpg, background-1.jpg ... in media/wallpaper
