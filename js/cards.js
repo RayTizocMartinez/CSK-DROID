@@ -24,7 +24,7 @@ window.TCG = {
   name:       "CSK TCG",
   currency:   "Drink Tickets",
   booker:     "You",
-  homeBase:   "Cold Start Dab Co",
+  homeBase:   "Cold Start Live",
   startCrowd: 20,               // both sides' health
   boardSize:  5,                // comics each side can have out
   handLimit:  7,

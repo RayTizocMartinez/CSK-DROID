@@ -91,10 +91,10 @@ window.PHONE_CONTENT = {
   /* ---------------- THE SHOW ---------------- */
   show: {
     name:       "COLD START KILLERS",
-    venue:      "COLD START DAB CO NORTH EAST",
+    venue:      "COLD START LIVE",
     // Street address for the Maps app's "Get directions" (it opens the visitor's real map app).
     // Leave it blank and the map apps search for the venue name instead.
-    address:    "12632 Nacogdoches Rd, San Antonio, TX 78217",
+    address:    "8806 Lockway St, San Antonio, TX 78217",
     tagline:    "Live stand-up comedy",
     ticketsUrl: "",          // paste a link here and tapping the countdown offers it
     // The home screen countdown. Always counts to the next show in the
