@@ -1,0 +1,127 @@
+/* Rocco Kart 69 (js/kart). Fonts: Bowlby One + Rubik, both SIL Open Font License. */
+@font-face { font-family: 'Bowlby One'; src: url('../media/fonts/bowlby-one-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Rubik'; src: url('../media/fonts/rubik-500.woff2') format('woff2'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Rubik'; src: url('../media/fonts/rubik-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Rubik'; src: url('../media/fonts/rubik-800.woff2') format('woff2'); font-weight: 800; font-display: swap; }
+.rk {
+  --sky: #b3141f;        
+  --ink: #2a100c;        
+  --paper: #fff4e0;      
+  --sun: #f5c542;        
+  --flame: #ff5a2a;      
+  --mint: #6fd05a;       
+  --card: #3a1712;       
+  --line: #7a3a2c;
+  --soft: #f0c9a8;       
+  --tile: #4f2219;       
+  --display: "Bowlby One", "Arial Black", Impact, sans-serif;
+  --body: "Rubik", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+.rk { height: 100%; }
+.rk { background: #1a0a07; color: var(--paper); font-family: var(--body); overflow: hidden; overscroll-behavior: none; touch-action: none; -webkit-user-select: none; user-select: none; }
+.rk #game { position: absolute; inset: 0; }
+.rk #view { width: 100%; height: 100%; display: block; }
+.rk .hud { position: absolute; inset: 0; pointer-events: none; font-family: var(--display); }
+.rk .hud .tl { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 12px); left: max(14px, env(safe-area-inset-left, 0px)); display: grid; gap: 2px; }
+.rk .out { color: var(--paper); text-shadow: 2px 0 var(--ink), -2px 0 var(--ink), 0 2px var(--ink), 0 -2px var(--ink), 2px 2px var(--ink), -2px 2px var(--ink), 2px -2px var(--ink), -2px -2px var(--ink), 0 4px 0 rgba(0,0,0,.35); }
+.rk .lap { font-size: 22px; letter-spacing: .02em; }
+.rk .lap small { font-size: 15px; }
+.rk .time { font-family: var(--body); font-weight: 800; font-size: 17px; font-variant-numeric: tabular-nums; }
+.rk .hud .tr { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 6px); right: max(14px, env(safe-area-inset-right, 0px)); display: grid; justify-items: end; gap: 6px; }
+.rk .pos { font-size: 56px; line-height: 1; }
+.rk .pos sup { font-size: 24px; vertical-align: top; position: relative; top: 6px; margin-left: 2px; }
+.rk .pos.p1 { color: var(--sun); }
+.rk .pos.p2 { color: #dfe7ff; }
+.rk .pos.p3 { color: #f0a060; }
+.rk .pos.p4 { color: #c9c3d8; }
+.rk #map { width: 92px; height: 120px; background: rgba(42, 16, 12, .45); border-radius: 10px; }
+.rk .mid { position: absolute; left: 0; right: 0; top: 28%; text-align: center; font-size: 68px; line-height: 1; }
+.rk .mid.small { font-size: 34px; }
+.rk .mid.go { color: var(--mint); }
+.rk .mid.warn { color: var(--sun); }
+.rk .mid.pop { animation: rk-pop .5s cubic-bezier(.2, 1.6, .4, 1); }
+@keyframes rk-pop { from { transform: scale(.4); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rk .hint { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom, 0px) + 132px); text-align: center; font-family: var(--body); font-weight: 700; font-size: 14px; color: var(--paper); opacity: .92; padding-inline: 24px; }
+.rk .hint span { background: rgba(42, 16, 12, .65); border-radius: 99px; padding: 7px 14px; display: inline-block; }
+.rk .speed { position: absolute; left: calc(max(14px, env(safe-area-inset-left, 0px)) + 56px); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); font-size: 26px; text-align: left; }
+.rk .speed small { display: block; font-family: var(--body); font-weight: 800; font-size: 11px; letter-spacing: .12em; }
+.rk .speed.boost { color: var(--mint); }
+.rk .pausebtn { position: absolute; pointer-events: auto; left: max(14px, env(safe-area-inset-left, 0px)); bottom: calc(env(safe-area-inset-bottom, 0px) + 16px); width: 44px; height: 44px; border-radius: 12px; border: 2px solid var(--ink); background: rgba(42, 16, 12, .55); color: var(--paper); font: 800 15px var(--body); }
+.rk .slot { position: absolute; pointer-events: auto; left: 50%; top: calc(env(safe-area-inset-top, 0px) + 10px); width: 70px; height: 70px; margin-left: -35px; border-radius: 16px; border: 3px solid var(--ink); background: rgba(255, 244, 224, .22); box-shadow: inset 0 0 0 3px rgba(255, 244, 224, .5), 0 4px 0 rgba(42, 16, 12, .6); padding: 0; display: grid; place-items: center; }
+.rk .slot img { width: 54px; height: 54px; image-rendering: auto; }
+.rk .slot span { position: absolute; bottom: -12px; left: 50%; transform: translateX(-50%); font: 400 12px var(--display); color: var(--ink); background: var(--sun); border: 2px solid var(--ink); border-radius: 99px; padding: 0 7px; }
+.rk .slot.ready { background: rgba(245, 197, 66, .35); animation: rk-ready 1s ease-in-out infinite alternate; }
+.rk .slot.rolling img { filter: brightness(1.15); }
+@keyframes rk-ready { to { box-shadow: inset 0 0 0 3px rgba(255, 244, 224, .9), 0 4px 0 rgba(42, 16, 12, .6), 0 0 18px rgba(245, 197, 66, .9); } }
+@media (prefers-reduced-motion: reduce) {
+.rk .slot.ready { animation: none; }
+}
+.rk .driftbtn { position: absolute; pointer-events: auto; touch-action: none; right: calc(max(14px, env(safe-area-inset-right, 0px)) + 4px); bottom: calc(env(safe-area-inset-bottom, 0px) + 18px); width: 96px; height: 96px; border-radius: 50%; border: 4px solid var(--ink); background: radial-gradient(circle at 40% 35%, #ffe680, var(--sun) 60%, #d9a400); color: var(--ink); font: 400 17px var(--display); box-shadow: 0 5px 0 var(--ink); transition: transform .06s; }
+.rk .driftbtn.down { transform: translateY(4px) scale(.96); box-shadow: 0 1px 0 var(--ink); }
+.rk .driftbtn.lv1 { background: radial-gradient(circle at 40% 35%, #c9ecff, #55b8ff 60%, #1f7fd0); box-shadow: 0 1px 0 var(--ink), 0 0 26px #55b8ff; }
+.rk .driftbtn.lv2 { background: radial-gradient(circle at 40% 35%, #ffe0b8, #ff9a2a 60%, #d06a00); box-shadow: 0 1px 0 var(--ink), 0 0 30px #ff9a2a; }
+.rk .driftbtn.lv3 { background: radial-gradient(circle at 40% 35%, #ffd0f2, #ff5ad2 60%, #c02aa0); box-shadow: 0 1px 0 var(--ink), 0 0 34px #ff5ad2; }
+.rk .pad { position: absolute; height: 18px; border-radius: 99px; background: rgba(16, 19, 31, .45); border: 2px solid rgba(255, 248, 230, .55); }
+.rk .pad i { display: none; position: absolute; top: -2px; bottom: -2px; width: 10%; border-radius: 99px; background: rgba(255, 210, 58, .5); }
+.rk .pad.zones i { display: block; }
+.rk .pad .zl { left: -2px; }
+.rk .pad .zr { right: -2px; }
+.rk .pad b { position: absolute; top: 50%; left: 50%; width: 34px; height: 34px; margin: -17px 0 0 -17px; border-radius: 50%; background: var(--paper); border: 3px solid var(--ink); }
+.rk .pad.lv0 b { background: #e8e4da; }
+.rk .pad.lv1 b { background: #55b8ff; box-shadow: 0 0 16px #55b8ff; }
+.rk .pad.lv2 b { background: #ff9a2a; box-shadow: 0 0 18px #ff9a2a; }
+.rk .pad.lv3 b { background: #ff5ad2; box-shadow: 0 0 20px #ff5ad2; }
+.rk .menu { position: absolute; inset: 0; display: grid; place-items: center; padding-block: calc(env(safe-area-inset-top, 0px) + 16px) calc(env(safe-area-inset-bottom, 0px) + 16px); padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); background: radial-gradient(120% 80% at 50% 0%, rgba(179, 20, 31, .5), rgba(26, 10, 7, .93) 70%); overflow-y: auto; }
+.rk .card { width: min(380px, 100%); background: var(--card) repeating-linear-gradient(0deg, transparent 0 22px, rgba(255, 244, 224, .025) 22px 23px); border: 3px solid var(--ink); border-radius: 18px; box-shadow: 0 6px 0 var(--ink), 0 18px 40px rgba(0,0,0,.45); padding: 20px 18px 18px; display: grid; gap: 16px; }
+.rk .title { font-family: var(--display); text-align: center; line-height: .95; }
+.rk .title b { display: block; font-size: clamp(28px, 9vw, 40px); color: var(--sun); font-weight: 400; }
+.rk .title span { display: block; font-size: clamp(16px, 5vw, 20px); color: var(--paper); }
+.rk .title em { display: block; font-family: var(--body); font-style: normal; font-weight: 700; font-size: 13px; color: var(--soft); margin-top: 8px; letter-spacing: .04em; }
+.rk .title { text-shadow: 0 3px 0 var(--ink); }
+.rk .label { font-weight: 800; font-size: 12px; letter-spacing: .14em; text-transform: uppercase; color: var(--soft); }
+.rk .group { display: grid; gap: 8px; }
+.rk .classes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.rk .classes button { border: 3px solid var(--ink); border-radius: 12px; background: var(--tile); color: var(--paper); padding: 10px 4px 8px; font-family: var(--display); font-size: 20px; cursor: pointer; display: grid; gap: 2px; }
+.rk .classes button small { font-family: var(--body); font-weight: 700; font-size: 11px; color: var(--soft); }
+.rk .classes.two { grid-template-columns: 1fr 1fr; }
+.rk .classes.two button { font-size: 16px; }
+.rk .classes button.on { background: var(--sun); color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.rk .classes button.on small { color: #5a3a00; }
+.rk .drivers { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.rk .drivers button { border: 3px solid var(--ink); border-radius: 12px; background: var(--tile); color: var(--paper); padding: 6px 4px 8px; cursor: pointer; display: grid; justify-items: center; align-content: start; gap: 4px; font: 700 12px/1.15 var(--body); text-align: center; }
+.rk .drivers i { display: block; width: 100%; aspect-ratio: 1; max-width: 72px; border-radius: 9px; background: radial-gradient(circle at 50% 40%, rgba(255, 244, 224, .18), transparent 70%) var(--tile); background-size: cover; background-position: center; border-bottom: 4px solid var(--c); }
+.rk .drivers button.on { background: var(--sun); color: var(--ink); box-shadow: 0 3px 0 var(--ink); }
+.rk .drivers button.on i { background-color: #ffe7a8; }
+.rk .driver { display: flex; gap: 12px; align-items: center; background: var(--tile); border-radius: 12px; padding: 10px 12px; }
+.rk .driver i { width: 36px; height: 36px; border-radius: 10px; background: #2f6bff; border: 3px solid var(--ink); flex: none; }
+.rk .driver b { display: block; font-size: 16px; }
+.rk .driver span { font-size: 13px; color: var(--soft); }
+.rk .go-btn { border: 3px solid var(--ink); border-radius: 14px; background: var(--sun); color: var(--ink); font-family: var(--display); font-size: 24px; padding: 12px; cursor: pointer; box-shadow: 0 4px 0 var(--ink); }
+.rk .go-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.rk .plain { border: 2px solid var(--line); border-radius: 12px; background: transparent; color: var(--paper); font: 700 15px var(--body); padding: 10px; cursor: pointer; }
+.rk .how { font-size: 13px; line-height: 1.45; color: var(--soft); display: grid; gap: 4px; }
+.rk .how b { color: var(--paper); }
+.rk .howto summary { cursor: pointer; font-weight: 800; font-size: 14px; color: var(--sun); padding: 4px 0 8px; }
+.rk .howto[open] summary { padding-bottom: 10px; }
+.rk button:focus-visible { outline: 3px solid var(--mint); outline-offset: 2px; }
+.rk .res { display: grid; gap: 6px; }
+.rk .res .row { display: grid; grid-template-columns: 34px 1fr auto auto; gap: 10px; align-items: center; background: var(--tile); border-radius: 10px; padding: 8px 10px; font-variant-numeric: tabular-nums; }
+.rk .cup-label { margin-top: 10px; }
+.rk .res .row.me { background: #8a2a1c; outline: 2px solid var(--sun); }
+.rk .res .pl { font-family: var(--display); font-size: 20px; }
+.rk .res .nm { font-weight: 700; }
+.rk .res .tm { font-size: 13px; color: var(--soft); }
+.rk .res .pt { font-family: var(--display); font-size: 16px; color: var(--sun); min-width: 38px; text-align: right; }
+.rk .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.rk .row2 .go-btn { font-size: 17px; padding: 12px 6px; }
+.rk .row2 .plain { font-size: 14px; }
+.rk .loading { font-family: var(--display); font-size: 22px; text-align: center; }
+@media (prefers-reduced-motion: reduce) {
+.rk .mid.pop { animation: none; }
+}
+.rk { position: absolute; inset: 0; overflow: hidden; height: auto; }
+.rk [hidden] { display: none !important; }
+.rk *, .rk *::before, .rk *::after { box-sizing: border-box; }
+.rk button { font-family: inherit; }
+.rk-load { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; background: #1a0a07; color: #f0c9a8; font: 700 15px "Droid Sans", Roboto, Arial, sans-serif; padding: 20px; text-align: center; }
