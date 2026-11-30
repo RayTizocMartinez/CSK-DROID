@@ -23,7 +23,9 @@
   function place() {
     var s = C.show || {};
     var addr = (s.address || '').trim();
-    return { name: s.venue || 'The show', address: addr, query: addr ? (s.venue ? s.venue + ', ' + addr : addr) : (s.venue || '') };
+    // map apps get the street address only: with the venue name in front, Google matches the name
+    // to an old "Cold Start" listing and routes there instead of the address
+    return { name: s.venue || 'The show', address: addr, query: addr || s.venue || '' };
   }
   var UA = navigator.userAgent || '';
   var IOS = /iPad|iPhone|iPod/.test(UA) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
