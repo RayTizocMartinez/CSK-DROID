@@ -1,5 +1,5 @@
 Sound Board files go in this folder. Names must match exactly (lowercase):
   background.png              picture behind the board
-  img1.png ... img8.png       button pictures, 512 x 512
-  audio1.wav ... audio8.wav   sound for each button (img1 plays audio1, etc.)
+  image1.png ... image8.png   button pictures, 512 x 512
+  audio1.wav ... audio8.wav   sound for each button (image1 plays audio1, etc.)
 A button with no picture shows "Sound N" until you add one.

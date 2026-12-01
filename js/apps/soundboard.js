@@ -4,7 +4,7 @@
 
    To fill it, put these in media/soundboard/ (names must match exactly):
      background.png            the picture behind the board
-     img1.png ... img8.png     the button pictures, 512 x 512
+     image1.png ... image8.png the button pictures, 512 x 512
      audio1.wav ... audio8.wav   the sound for each button
    Tap a button to play its sound once; hold it down to loop the sound
    until you let go. A button with no picture yet shows "Sound N". Change TITLE or COUNT below
@@ -56,7 +56,7 @@
       for (var i = 1; i <= COUNT; i++) (function (i) {
         var wrap = document.createElement('div'); wrap.className = 'sb-wrap';
         var btn = document.createElement('button'); btn.className = 'sb-btn'; btn.setAttribute('aria-label', 'Sound ' + i);
-        var img = document.createElement('img'); img.src = OS.url(DIR + 'img' + i + '.png'); img.alt = '';
+        var img = document.createElement('img'); img.src = OS.url(DIR + 'image' + i + '.png'); img.alt = '';
         img.onerror = function () { img.remove(); btn.textContent = 'Sound ' + i; };   // no picture yet
         btn.appendChild(img);
         // tap = play once (taps overlap like the original); hold = loop until you let go
