@@ -128,9 +128,12 @@ window.PHONE_CONTENT = {
   home: {
     // In order across the home pages: the first 16 are page 1, the next 16 page 2, and so on.
     // Apps left out of this list get added after these on their own. null = an empty spot.
-    icons: ["promptmachine", "oldtwitter", "barkpod", "gallery", "clikcok", "characters", "maps", "flyer", "contacts",
-            "settings", "jar",
-            "csktcg", "ticketdash", "club", "roccokart", "soundboard", "nickrun", "podstack", "flappynick", "match3", "sled", "balloons", "topple"],
+    icons: [// page 1: utilities, then the newest games
+            "promptmachine", "soundboard", "barkpod", "oldtwitter", "clikcok", "gallery", "characters", "maps",
+            "flyer", "contacts", "settings", "jar",
+            "roccokart", "club", "csktcg", "ticketdash",
+            // page 2: the older games
+            "topple", "balloons", "sled", "nickrun", "match3", "flappynick", "podstack"],
     dock:  ["phone", "messages"],                             // left and right of the drawer tab
     // extra pictures for the Wallpapers picker (long-press the home screen).
     // Anything named wallpaper-1.jpg, background-1.jpg ... in media/wallpaper
