@@ -582,7 +582,11 @@
   var BODY_W = 392, BODY_H = 772;
   var kbShift = 0;
   var FS_W = 332, FS_MIN_H = 520;                         // full screen mode: screen width, shortest allowed height
-  var fullscreen = !!OS.store.get('fullscreen', false);
+  // Full screen is the default on phones and tablets (touch screens); computers show the phone body.
+  // Settings -> Phone border switches it, and that choice is remembered.
+  var isMobile = !!(window.matchMedia && window.matchMedia('(pointer: coarse)').matches) && Math.min(screen.width, screen.height) < 900;
+  var fsSaved = OS.store.get('fullscreen', null);
+  var fullscreen = fsSaved === null ? isMobile : !!fsSaved;
   document.body.classList.toggle('fullscreen', fullscreen);
   OS.isFullscreen = function () { return fullscreen; };
   OS.setFullscreen = function (on) {
