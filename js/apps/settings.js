@@ -49,10 +49,10 @@
       function top() {
         page = 'top';
         var list = frame('Settings');
-        var fs = row(list, 'Full screen', 'Hide the phone body and fill your screen', function () {
+        var fs = row(list, 'Phone border', 'Show the phone body around the screen', function () {
           OS.setFullscreen(!OS.isFullscreen());
-          fs.querySelector('.chk').classList.toggle('on', OS.isFullscreen());
-        }, check(OS.isFullscreen()));
+          fs.querySelector('.chk').classList.toggle('on', !OS.isFullscreen());
+        }, check(!OS.isFullscreen()));
         TOP.forEach(function (it) {
           row(list, it[0], it[1], function () {
             if (it[2] === 'sound') sound();
