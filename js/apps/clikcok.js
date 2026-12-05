@@ -109,9 +109,70 @@
     });
   }
 
+  /* ---------- age check: asked the first time the app is opened ----------
+     Pick a birth year. 18+ is remembered and never asked again; under 18 gets sent home
+     and asked again next time. Settings -> factory reset clears it. */
+  var AGE_KEY = ID + ':age-ok';
+  var AGE_CSS =
+    '.ck-age { position: absolute; inset: 0; z-index: 20; display: flex; align-items: center; justify-content: center; padding: 20px;' +
+    ' background: radial-gradient(circle at 30% 20%, rgba(37,244,238,.18), transparent 55%), radial-gradient(circle at 75% 85%, rgba(254,44,85,.22), transparent 55%), #000; }' +
+    '.ck-age-box { width: 100%; max-width: 290px; text-align: center; }' +
+    '.ck-age-logo { font: 900 28px/1 "Droid Sans", Arial, sans-serif; letter-spacing: -.5px; margin-bottom: 18px;' +
+    ' text-shadow: -2px -1px 0 #25f4ee, 2px 1px 0 #fe2c55; }' +
+    '.ck-age-warn { font: 900 17px/1.3 "Droid Sans", Arial, sans-serif; text-transform: uppercase; padding: 14px 12px; margin-bottom: 20px;' +
+    ' border: 2px solid #fe2c55; background: rgba(254,44,85,.12); }' +
+    '.ck-age-q { font-size: 14px; color: #ccc; margin-bottom: 8px; }' +
+    '.ck-age select { width: 100%; height: 44px; font-size: 17px; padding: 0 10px; background: #1a1a1a; color: #fff; border: 1px solid #555; border-radius: 4px; }' +
+    '.ck-age button { width: 100%; height: 46px; margin-top: 12px; font: 700 16px "Droid Sans", Arial, sans-serif; color: #fff; background: #fe2c55;' +
+    ' border: 0; border-radius: 4px; }' +
+    '.ck-age button:disabled { opacity: .35; }' +
+    '.ck-age-no { display: none; margin-top: 16px; font-size: 14px; color: #ffd23a; }';
+
+  function ageGate(root, onPass) {
+    if (!document.getElementById('ck-age-style')) {
+      var st = document.createElement('style'); st.id = 'ck-age-style'; st.textContent = AGE_CSS; document.head.appendChild(st);
+    }
+    var now = new Date().getFullYear(), opts = '<option value="" selected disabled>Year</option>';
+    for (var y = now; y >= now - 100; y--) opts += '<option value="' + y + '">' + y + '</option>';
+    var gate = OS.el('div', 'ck-age',
+      '<div class="ck-age-box"><div class="ck-age-logo">' + OS.esc(cfg().name) + '</div>' +
+      '<div class="ck-age-warn">DOOM SCROLLING IS BAD FOR CHILDREN UNDER THE AGE&nbsp;OF&nbsp;18</div>' +
+      '<div class="ck-age-q">What year were you born?</div>' +
+      '<select aria-label="Birth year">' + opts + '</select>' +
+      '<button disabled>Enter</button>' +
+      '<div class="ck-age-no">Sorry, ' + OS.esc(cfg().name) + ' is 18+.<br>Go outside.</div></div>');
+    root.appendChild(gate);
+    var sel = gate.querySelector('select'), btn = gate.querySelector('button'), no = gate.querySelector('.ck-age-no');
+    sel.onchange = function () { btn.disabled = !sel.value; };
+    btn.onclick = function () {
+      var year = parseInt(sel.value, 10);
+      if (!year) return;
+      if (now - year >= 18) { OS.store.set(AGE_KEY, true); gate.remove(); onPass(); }
+      else {
+        sel.disabled = btn.disabled = true; no.style.display = 'block';
+        setTimeout(function () { var c = OS.current(); if (c && c.id === ID) OS.home(); }, 2200);
+      }
+    };
+  }
+
   OS.registerApp({
     id: ID, name: cfg().name, icon: ICON,
     launch: function (root) {
+      if (OS.store.get(AGE_KEY, false)) return feedApp(root);
+      // not checked yet: show the gate, start the feed only once they pass
+      root.classList.add('ck');
+      var inner = null;
+      ageGate(root, function () { inner = feedApp(root); });
+      return {
+        back: function () { return inner && inner.back ? inner.back() : false; },
+        menu: function () { return inner && inner.menu ? inner.menu() : []; },
+        close: function () { if (inner && inner.close) inner.close(); }
+      };
+    }
+  });
+
+  function feedApp(root) {
+    {
       var K = cfg();
       root.classList.add('ck');
       finishSession();                                   // a session left over from a reload / closed browser counts too
@@ -343,5 +404,5 @@
         }
       };
     }
-  });
+  }
 })();

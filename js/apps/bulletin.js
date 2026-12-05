@@ -18,8 +18,8 @@
   var EXTS = ['.png', '.jpg', '.jpeg', '.webp'];
 
   // [file name, label shown on the board]. Board order follows this list.
-  var SLOTS = [['costume', 'COSTUME CONTEST']];
-  for (var n = 1; n <= 6; n++) SLOTS.push(['lineup' + n, 'LINEUP ' + n]);
+  var SLOTS = [['costume', 'COSTUME CONTEST THIS WEEK']];
+  for (var n = 1; n <= 6; n++) SLOTS.push(['lineup' + n, "ON THIS WEEK'S SHOW"]);
   for (n = 1; n <= 4; n++) SLOTS.push(['random' + n, '']);
 
   var ICON = '<svg viewBox="0 0 48 48"><rect x="4" y="6" width="40" height="36" rx="3" fill="#7a4b22"/>' +
@@ -191,7 +191,7 @@
       function show() {
         var f = flyers[cur];
         view.querySelector('img').src = f.src;
-        view.querySelector('.bb-cap').innerHTML = OS.esc(f.label || 'Flyer') +
+        view.querySelector('.bb-cap').innerHTML = OS.esc(f.label || '') +
           '<small>' + (cur + 1) + ' / ' + flyers.length + ' · tap to close</small>';
         view.querySelector('.prev').disabled = cur === 0;
         view.querySelector('.next').disabled = cur === flyers.length - 1;
