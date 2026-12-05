@@ -47,7 +47,7 @@
     var d = today(), n = base, bonus = 0;
     if (n <= 0 && d.first[gameId]) return 0;
     var earned = d.per[gameId] || 0;
-    if (earned >= D.dailySoftCap) n = n / 2;
+    if (earned >= D.dailySoftCap && !P.noCap) n = n / 2;
     if (!d.first[gameId]) { d.first[gameId] = 1; bonus = D.firstPlayBonus || 0; }
     var mult = D.showDayDouble && isShowDay() ? 2 : 1;
     var total = Math.round((n + bonus) * mult);

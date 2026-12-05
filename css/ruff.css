@@ -1,0 +1,57 @@
+/* Ruff Ryderz (js/ruff). Everything is scoped under .rr so it can't touch the rest of the phone. */
+.rr { --ink: #fff4e0; --acc: #ff8a1f; --panel: rgba(20,8,30,.72);
+  position: relative; height: 100%; overflow: hidden; background: #1b1026; color: var(--ink);
+  font: 800 16px/1.1 "Arial Black", "Helvetica Neue", Impact, system-ui, sans-serif; letter-spacing: .02em;
+  touch-action: none; -webkit-user-select: none; user-select: none; overscroll-behavior: none; }
+.rr *, .rr *::before, .rr *::after { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+.rr [hidden] { display: none !important; }
+.rr #rr-c { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.rr-load { height: 100%; display: grid; place-items: center; background: #1b1026; color: #fff4e0; font: 800 15px/1.3 "Arial Black", Impact, sans-serif; text-align: center; padding: 24px; }
+
+.rr #rr-hud { position: absolute; left: 0; right: 0; top: 0; padding: 10px 10px 0; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; pointer-events: none; }
+.rr .pill { background: var(--panel); border: 2px solid rgba(255,255,255,.15); border-radius: 10px; padding: 6px 10px; }
+.rr #rr-time { font-size: 24px; font-variant-numeric: tabular-nums; text-shadow: 2px 2px 0 #000; }
+.rr #rr-faults { font-size: 13px; color: var(--acc); margin-top: 2px; }
+.rr #rr-bar { grid-column: 1 / -1; height: 10px; background: var(--panel); border-radius: 6px; position: relative; overflow: hidden; border: 2px solid rgba(255,255,255,.15); }
+.rr #rr-fill { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: linear-gradient(90deg, #ff5a1f, var(--acc)); }
+.rr .tick { position: absolute; top: 0; bottom: 0; width: 2px; background: rgba(255,255,255,.55); }
+.rr #rr-tools { display: flex; gap: 5px; pointer-events: auto; align-self: start; }
+.rr .tbtn { min-width: 44px; min-height: 44px; padding: 0 6px; font: inherit; font-size: 12px; color: var(--ink); background: var(--panel); border: 2px solid rgba(255,255,255,.2); border-radius: 10px; cursor: pointer; }
+.rr .tbtn.pulse { animation: rr-pulse .7s infinite alternate; border-color: var(--acc); }
+@keyframes rr-pulse { to { background: #7a3a10; } }
+
+.rr #rr-pads { position: absolute; left: 0; right: 0; bottom: 0; display: flex; justify-content: space-between; padding: 0 12px 16px; pointer-events: none; }
+.rr .pad { pointer-events: auto; width: min(38%, 170px); aspect-ratio: 1; border-radius: 50%; border: 4px solid rgba(255,255,255,.35); background: rgba(20,8,30,.45); color: var(--ink); font: inherit; font-size: 19px; display: grid; place-items: center; align-content: center; text-shadow: 2px 2px 0 #000; touch-action: none; cursor: pointer; }
+.rr .pad small { display: block; font-size: 10px; opacity: .7; margin-top: 4px; font-weight: 700; }
+.rr #rr-gas { border-color: rgba(255,138,31,.8); }
+.rr .pad.on { transform: scale(.94); background: rgba(255,138,31,.45); }
+.rr #rr-brake.on { background: rgba(255,59,78,.4); }
+
+.rr #rr-toast { position: absolute; left: 50%; top: 32%; transform: translate(-50%, -50%); font-size: 30px; text-shadow: 3px 3px 0 #000; pointer-events: none; opacity: 0; transition: opacity .25s; white-space: nowrap; }
+.rr #rr-toast.show { opacity: 1; }
+
+.rr .ov { position: absolute; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at 50% 40%, rgba(60,20,70,.55), rgba(10,4,16,.92)); padding: 22px; text-align: center; overflow-y: auto; }
+.rr .card { max-width: 340px; width: 100%; }
+.rr .title { font-size: clamp(38px, 13vw, 56px); line-height: .95; color: var(--acc); text-shadow: 4px 4px 0 #3a0c00, 0 0 30px rgba(255,138,31,.35); transform: skewX(-8deg); }
+.rr .sub { font-size: 13px; opacity: .75; margin: 10px 0 20px; font-weight: 700; }
+.rr .big { display: block; width: 100%; min-height: 54px; font: inherit; font-size: 21px; color: #1b1026; background: var(--acc); border: 0; border-radius: 14px; box-shadow: 0 5px 0 #8a3c00; margin: 10px 0; cursor: pointer; }
+.rr .big.alt { background: var(--ink); box-shadow: 0 5px 0 #8c7c66; }
+.rr .big:active { transform: translateY(3px); box-shadow: 0 2px 0 #8a3c00; }
+.rr .big:disabled { opacity: .4; }
+.rr .how { font: 700 13px/1.5 system-ui, sans-serif; opacity: .85; text-align: left; background: var(--panel); border-radius: 12px; padding: 12px 14px; margin-top: 14px; }
+.rr .how b { color: var(--acc); }
+.rr #rr-load { font-size: 13px; opacity: .8; min-height: 18px; }
+.rr .medal { width: 116px; height: 116px; border-radius: 50%; margin: 6px auto 14px; display: grid; place-items: center; font-size: 19px; color: #1b1026; border: 6px solid rgba(0,0,0,.25); box-shadow: 0 0 0 4px rgba(255,255,255,.2), 0 10px 30px rgba(0,0,0,.5); }
+.rr .gold { background: radial-gradient(circle at 35% 30%, #fff3a8, #f5b301 60%, #a86f00); }
+.rr .silver { background: radial-gradient(circle at 35% 30%, #fff, #c3c7d1 60%, #7c818c); }
+.rr .bronze { background: radial-gradient(circle at 35% 30%, #ffd1a6, #c8752d 60%, #7a3d10); }
+.rr .quit { background: radial-gradient(circle at 35% 30%, #8a7f92, #4a4054 60%, #241c2c); color: var(--ink); font-size: 16px; }
+.rr .msg { font-size: 21px; line-height: 1.25; margin-bottom: 6px; }
+.rr .msg small { display: block; font: 700 13px/1.5 system-ui, sans-serif; opacity: .75; margin-top: 8px; }
+.rr .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.rr .stats div { background: var(--panel); border-radius: 12px; padding: 10px; }
+.rr .stats span { display: block; font-size: 11px; opacity: .7; margin-bottom: 4px; }
+.rr .stats b { font-size: 21px; font-variant-numeric: tabular-nums; }
+.rr #rr-coins b { color: var(--acc); }
+.rr .par { font: 700 12px/1.5 system-ui, sans-serif; opacity: .7; margin-bottom: 6px; }
+@media (prefers-reduced-motion: reduce) { .rr *, .rr *::before, .rr *::after { animation: none !important; transition: none !important; } }
