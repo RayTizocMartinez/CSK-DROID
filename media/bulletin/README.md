@@ -4,8 +4,8 @@ Swap these every week. Whatever is in this folder is what's on the board.
 
 | File | What | Shows on the board as |
 |---|---|---|
-| `costume.png` | Costume contest flyer | Big, top center, red **COSTUME CONTEST** tag |
-| `lineup1.png` … `lineup6.png` | Lineup flyers | **LINEUP 1** … **LINEUP 6** tags |
+| `costume.png` | Costume contest flyer | Big, top center, red **COSTUME CONTEST THIS WEEK** tag |
+| `lineup1.png` … `lineup6.png` | Lineup flyers | **ON THIS WEEK'S SHOW** tag |
 | `random1.png` … `random4.png` | Anything else: open mic, merch, guests, specials | No tag |
 
 - `.png`, `.jpg`, `.jpeg` and `.webp` all work. Names are **lowercase** and case-sensitive online.
