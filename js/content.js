@@ -133,7 +133,7 @@ window.PHONE_CONTENT = {
             "flyer", "contacts", "settings", "jar",
             "roccokart", "club", "csktcg",
             // page 2: the older games
-            "ticketdash", "ruffryderz", "topple", "balloons", "sled", "nickrun", "match3", "flappynick", "podstack"],
+            "ticketdash", "ruffryderz", "nickcanon", "topple", "balloons", "sled", "nickrun", "match3", "flappynick", "podstack"],
     dock:  ["phone", "messages"],                             // left and right of the drawer tab
     // extra pictures for the Wallpapers picker (long-press the home screen).
     // Anything named wallpaper-1.jpg, background-1.jpg ... in media/wallpaper
