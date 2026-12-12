@@ -184,6 +184,7 @@ window.TCG = {
     roccokart:  { event: "game-over:roccokart", field: "tickets", per: 1, label: "Rocco Kart 69" },   // tickets by finishing place and engine class (see js/apps/roccokart.js)
     ruffryderz: { event: "game-over:ruffryderz", field: "tickets", per: 1, noCap: true, label: "Ruff Ryderz" },   // 1000 for finishing a whole track; noCap = never halved by dailySoftCap (see js/apps/ruffryderz.js)
     nickcanon:  { event: "game-over:nickcanon", field: "tickets", per: 1, noCap: true, label: "Nick Canon" },   // 1000 for clearing a whole 10-level run; noCap = never halved by dailySoftCap (see js/apps/nickcanon.js)
+    logansrun:  { event: "game-over:logansrun", field: "tickets", per: 1, noCap: true, label: "Logan's Run" },   // 1000 for every outlaw mothership destroyed (each 10th sector); noCap = never halved by dailySoftCap (see js/apps/logansrun.js)
     club:       { event: "club-show",           field: "tickets", per: 1, label: "Booker Simulator" },   // tickets earned by a show you booked (GM shows pay cash only)
     balloons:   { event: "level-clear:balloons", field: null,    flat: 10, label: "Balloon Heist" },
     topple:     { event: "game-over:topple",    field: "height", per: 0.5, label: "Mask Stack" },     // 2 per block tall

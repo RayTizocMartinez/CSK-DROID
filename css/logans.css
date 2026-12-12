@@ -1,0 +1,4 @@
+/* Logan's Run (js/logans). Everything is scoped under .lr so it can't touch the rest of the phone. */
+.lr { position:relative; height:100%; overflow:hidden; background:#000; display:flex; align-items:center; justify-content:center; touch-action:none; -webkit-user-select:none; user-select:none; overscroll-behavior:none; -webkit-tap-highlight-color:transparent; }
+.lr canvas { display:block; image-rendering:pixelated; image-rendering:crisp-edges; }
+.lr-load { height:100%; display:grid; place-items:center; background:#1b2340; color:#ffe14d; font:700 14px/1.4 "Courier New",monospace; text-align:center; padding:24px; letter-spacing:.06em; }
