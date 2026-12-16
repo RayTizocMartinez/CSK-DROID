@@ -115,9 +115,10 @@
     var cam = new T.PerspectiveCamera(62, 0.56, 0.1, 140);
     scene.add(new T.HemisphereLight(0xffffff, 0x7c8796, 0.95));
     var sun = new T.DirectionalLight(0xffffff, 0.75); sun.position.set(3, 10, -4); scene.add(sun);
+    var prCap = 1.5;          // sharpness cap; drops by itself on phones that can't keep up
     function resize() {
       var w = root.clientWidth || 320, h = root.clientHeight || 560;
-      renderer.setPixelRatio(Math.min(1.5, (window.devicePixelRatio || 1) * (OS.scale || 1)));
+      renderer.setPixelRatio(Math.min(prCap, (window.devicePixelRatio || 1) * (OS.scale || 1)));
       renderer.setSize(w, h, false);
       cam.aspect = w / h; cam.updateProjectionMatrix();
     }
@@ -151,6 +152,55 @@
       shadow: new T.MeshBasicMaterial({ color: 0x000000, transparent: true, opacity: 0.32, depthWrite: false })
     };
     var BLD = [0xf7b2a6, 0xffe08a, 0x9fd8c8, 0xb8c6ff, 0xf2f2f2, 0xd9a3e8, 0xffc48a].map(function (c) { return mat(c, { map: winTex }); });
+
+    /* ---------- baking: many little boxes -> a few big meshes ----------
+       Phones slow down with lots of separate objects (each one is a draw call), so the scenery
+       of each street chunk and each obstacle is merged into one mesh per kind of material.
+       A material's colour becomes a vertex colour, so every plain colour shares one material. */
+    var bakeMats = {};
+    function bakeMat(src) {
+      var basic = !!src.isMeshBasicMaterial;
+      var key = (basic ? 'b' : 'p') + (src.map ? src.map.uuid : '-') + (src.transparent ? 't' : '') + (src.alphaTest || '') + (src.side === T.DoubleSide ? 'd' : '') + (basic ? '' : src.shininess);
+      if (!bakeMats[key]) bakeMats[key] = basic
+        ? new T.MeshBasicMaterial({ map: src.map || null, vertexColors: true, transparent: src.transparent, alphaTest: src.alphaTest, side: src.side })
+        : new T.MeshPhongMaterial({ map: src.map || null, vertexColors: true, flatShading: true, shininess: src.shininess, specular: src.specular });
+      return bakeMats[key];
+    }
+    var _v = new T.Vector3(), _nm = new T.Matrix3();
+    function bake(src, dst) {
+      var buckets = {};
+      src.updateMatrixWorld(true);
+      src.traverse(function (o) {
+        if (!o.isMesh) return;
+        var m = bakeMat(o.material);
+        (buckets[m.uuid] = buckets[m.uuid] || { mat: m, parts: [] }).parts.push(o);
+      });
+      Object.keys(buckets).forEach(function (k) {
+        var B = buckets[k], n = 0, i = 0;
+        B.parts.forEach(function (o) { var g = o.geometry; n += g.index ? g.index.count : g.attributes.position.count; });
+        var pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), uv = new Float32Array(n * 2), col = new Float32Array(n * 3);
+        B.parts.forEach(function (o) {
+          var g = o.geometry, P = g.attributes.position, N = g.attributes.normal, U = g.attributes.uv, idx = g.index;
+          var c = o.material.color, r = o.userData.uv, cnt = idx ? idx.count : P.count;
+          _nm.getNormalMatrix(o.matrixWorld);
+          for (var j = 0; j < cnt; j++, i++) {
+            var a = idx ? idx.getX(j) : j;
+            _v.fromBufferAttribute(P, a).applyMatrix4(o.matrixWorld); pos[i * 3] = _v.x; pos[i * 3 + 1] = _v.y; pos[i * 3 + 2] = _v.z;
+            _v.fromBufferAttribute(N, a).applyMatrix3(_nm).normalize(); nor[i * 3] = _v.x; nor[i * 3 + 1] = _v.y; nor[i * 3 + 2] = _v.z;
+            var u = U ? U.getX(a) : 0, w = U ? U.getY(a) : 0;
+            if (r) { u = r[0] + u * (r[2] - r[0]); w = r[1] + w * (r[3] - r[1]); }   // a sign's spot on the sign sheet
+            uv[i * 2] = u; uv[i * 2 + 1] = w;
+            col[i * 3] = c.r; col[i * 3 + 1] = c.g; col[i * 3 + 2] = c.b;
+          }
+        });
+        var geo = new T.BufferGeometry();
+        geo.setAttribute('position', new T.BufferAttribute(pos, 3)); geo.setAttribute('normal', new T.BufferAttribute(nor, 3));
+        geo.setAttribute('uv', new T.BufferAttribute(uv, 2)); geo.setAttribute('color', new T.BufferAttribute(col, 3));
+        geo.computeBoundingSphere();
+        dst.add(new T.Mesh(geo, B.mat));
+      });
+    }
+    function clearBaked(g) { while (g.children.length) { var o = g.children[0]; g.remove(o); if (o.geometry) o.geometry.dispose(); } }
 
     /* ---------- the runner (boxes + one low-poly ball) ---------- */
     function box(w, h, d, m, x, y, z) { var b = new T.Mesh(new T.BoxGeometry(w, h, d), m); b.position.set(x || 0, y || 0, z || 0); return b; }
@@ -310,11 +360,19 @@
       g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, 31, w, 2);
     });
     crackTex.wrapS = crackTex.wrapT = T.RepeatWrapping; crackTex.repeat.set(1, 8);
+    // every shop sign and graffiti tag is drawn on one sheet, so a whole street of signs is one draw call
+    var sheet = document.createElement('canvas'); sheet.width = 512; sheet.height = 512;
+    var sg = sheet.getContext('2d'), sx = 0, sy = 0, rowH = 0;
+    function sheetAdd(w, h, draw) {
+      if (sx + w > sheet.width) { sx = 0; sy += rowH + 2; rowH = 0; }
+      sg.save(); sg.translate(sx, sy); sg.beginPath(); sg.rect(0, 0, w, h); sg.clip(); draw(sg, w, h); sg.restore();
+      var r = { atlas: [(sx + 0.5) / sheet.width, 1 - (sy + h - 0.5) / sheet.height, (sx + w - 0.5) / sheet.width, 1 - (sy + 0.5) / sheet.height] };
+      sx += w + 2; rowH = Math.max(rowH, h); return r;
+    }
     function graffitiTex(seed) {
-      return canvasTex(128, 32, function (g, w, h) {
+      return sheetAdd(128, 32, function (g, w, h) {
         var cols = ['#ff3fa4', '#36e0ff', '#a6ff2e', '#ffdd00', '#ff6a00', '#b26bff'], r = seed;
         function rnd() { r = (r * 9301 + 49297) % 233280; return r / 233280; }
-        g.clearRect(0, 0, w, h);
         for (var i = 0; i < 5; i++) {
           g.strokeStyle = cols[Math.floor(rnd() * cols.length)]; g.lineWidth = 3 + rnd() * 3; g.lineCap = 'round'; g.beginPath();
           var x = rnd() * w, y = 8 + rnd() * 16; g.moveTo(x, y);
@@ -327,23 +385,24 @@
         g.strokeText(word, w / 2, h / 2 + 1); g.fillText(word, w / 2, h / 2 + 1);
       });
     }
-    var GRAF = [1, 2, 3, 4, 5, 6].map(function (n) { var t = graffitiTex(n); return new T.MeshBasicMaterial({ map: t, transparent: true, alphaTest: 0.1 }); });
+    var GRAF = [1, 2, 3, 4, 5, 6].map(graffitiTex);
     function signMat(text, bg, fg, w, h, font, vertical) {
-      return new T.MeshBasicMaterial({ map: canvasTex(w, h, function (g) {
+      return sheetAdd(w, h, function (g) {
         g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = fg; g.strokeStyle = fg; g.lineWidth = 2; g.strokeRect(3, 3, w - 6, h - 6);
         g.font = font; g.textAlign = 'center'; g.textBaseline = 'middle';
         if (vertical) { var cs = text.split(''), step = (h - 12) / cs.length; cs.forEach(function (c, i) { g.fillText(c, w / 2, 8 + step * (i + 0.5)); }); }
         else g.fillText(text, w / 2, h / 2 + 1);
-      }) });
+      });
     }
     var HOOD_SIGNS = [['LIQUOR', '#1a1a1a', '#ff3b3b'], ['PAWN SHOP', '#ffd400', '#111'], ['24 HR DELI', '#0b3d91', '#fff'], ['CHECK CASHING', '#1f7a35', '#fff'], ['WINGS', '#c41e1e', '#ffe14d'], ['BARBER', '#fff', '#c41e1e']]
       .map(function (a) { return signMat(a[0], a[1], a[2], 128, 32, 'bold 16px Arial', false); });
-    var CHINA_SIGNS = [['茶', '#b3121b', '#ffd34d'], ['飯店', '#b3121b', '#ffd34d'], ['中華', '#14532d', '#ffd34d'], ['龍', '#b3121b', '#ffd34d'], ['麵', '#1d1d1d', '#ffcc33'], ['福', '#b3121b', '#ffd34d']]
-      .map(function (a) { return signMat(a[0], a[1], a[2], 32, 96, 'bold 24px sans-serif', true); });
     var CHINA_WIDE = [['DIM SUM', '#b3121b', '#ffd34d'], ['NOODLE HOUSE', '#14532d', '#ffd34d'], ['TEA HOUSE', '#1d1d1d', '#ffcc33'], ['KUNG FU SCHOOL', '#b3121b', '#ffd34d']]
       .map(function (a) { return signMat(a[0], a[1], a[2], 128, 32, 'bold 15px Arial', false); });
     var GATE_SIGN = signMat('CHINATOWN', '#b3121b', '#ffd34d', 128, 32, 'bold 17px Arial', false);
-    GATE_SIGN.side = T.DoubleSide;
+    var CHINA_SIGNS = [['茶', '#b3121b', '#ffd34d'], ['飯店', '#b3121b', '#ffd34d'], ['中華', '#14532d', '#ffd34d'], ['龍', '#b3121b', '#ffd34d'], ['麵', '#1d1d1d', '#ffcc33'], ['福', '#b3121b', '#ffd34d']]
+      .map(function (a) { return signMat(a[0], a[1], a[2], 32, 96, 'bold 24px sans-serif', true); });
+    var sheetTex = new T.CanvasTexture(sheet); sheetTex.magFilter = T.NearestFilter;
+    var SHEET = new T.MeshBasicMaterial({ map: sheetTex, alphaTest: 0.1 });
     var copSignTex = canvasTex(128, 32, function (g, w, h) {
       for (var i = -2; i < 16; i++) { g.fillStyle = i % 2 ? '#111' : '#ffd400'; g.beginPath(); g.moveTo(i * 10, 0); g.lineTo(i * 10 + 10, 0); g.lineTo(i * 10 + 2, h); g.lineTo(i * 10 - 8, h); g.fill(); }
       g.fillStyle = '#ffd400'; g.fillRect(14, 9, 100, 14); g.fillStyle = '#111'; g.font = 'bold 11px Arial'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('POLICE LINE', w / 2, 16);
@@ -380,7 +439,7 @@
     var UP = new T.PlaneGeometry(1, 1);
     var ROOF = new T.ConeGeometry(0.72, 1, 4, 1); ROOF.rotateY(Math.PI / 4); ROOF.translate(0, 0.5, 0);
     var LANT = new T.CylinderGeometry(0.22, 0.22, 0.38, 8);
-    function put(parent, geo, m, w, h, d, x, y, z) { var o = new T.Mesh(geo, m); o.scale.set(w, h, d); o.position.set(x, y, z); parent.add(o); return o; }
+    function put(parent, geo, m, w, h, d, x, y, z) { var o = new T.Mesh(geo, m.atlas ? SHEET : m); if (m.atlas) o.userData.uv = m.atlas; o.scale.set(w, h, d); o.position.set(x, y, z); parent.add(o); return o; }
 
     /* ---------- the street: chunks that leapfrog forward ---------- */
     var CH = 30, NCH = 6, chunks = [];
@@ -391,38 +450,41 @@
       g.userData.walks = [];
       [-1, 1].forEach(function (sd) {
         var wk = box(2, 0.25, CH, M.walk, sd * 4.2, 0.075, 0); g.add(wk); g.userData.walks.push(wk);
-        g.add(box(0.2, 0.3, CH, M.curb, sd * 3.2, 0.1, 0));
       });
-      for (var li = 0; li < 5; li++) { g.add(box(0.1, 0.02, 2.2, M.line, -1, 0.01, -CH / 2 + 3 + li * 6)); g.add(box(0.1, 0.02, 2.2, M.line, 1, 0.01, -CH / 2 + 3 + li * 6)); }
+      var flat = new T.Group();
+      [-1, 1].forEach(function (sd) { put(flat, UB, M.curb, 0.2, 0.3, CH, sd * 3.2, 0.1, 0); });
+      for (var li = 0; li < 5; li++) { put(flat, UB, M.line, 0.1, 0.02, 2.2, -1, 0.01, -CH / 2 + 3 + li * 6); put(flat, UB, M.line, 0.1, 0.02, 2.2, 1, 0.01, -CH / 2 + 3 + li * 6); }
+      bake(flat, g);
       g.userData.blds = [];
       [-1, 1].forEach(function (sd) {
-        for (var bi = 0; bi < 3; bi++) {
-          var b = new T.Mesh(unitBox, BLD[0]); b.position.set(0, 0, -CH / 2 + 5 + bi * 10); b.userData.side = sd; g.add(b); g.userData.blds.push(b);
-        }
+        for (var bi = 0; bi < 3; bi++) g.userData.blds.push({ side: sd, z: -CH / 2 + 5 + bi * 10 });
       });
       g.userData.deco = new T.Group(); g.add(g.userData.deco);
       g.position.z = -ci * CH; scene.add(g); chunks.push(g);
       dressChunk(g);
     }
     function dressChunk(g) {
-      var deco = g.userData.deco;
-      while (deco.children.length) deco.remove(deco.children[0]);
+      var tmp = new T.Group();
+      dressInto(g, tmp);
+      clearBaked(g.userData.deco);
+      bake(tmp, g.userData.deco);
+    }
+    function dressInto(g, deco) {
       if (world !== 'hoodtown') {
         g.userData.road.material = M.road; g.userData.walks.forEach(function (w) { w.material = M.walk; });
-        g.userData.blds.forEach(function (b) {
+        g.userData.blds.forEach(function (s0) {
           var w = 4 + Math.random() * 4, h = 5 + Math.random() * 14;
-          b.scale.set(w, h, 8 + Math.random() * 2); b.position.x = b.userData.side * (5.4 + w / 2);
-          b.material = BLD[Math.floor(Math.random() * BLD.length)];
+          put(deco, unitBox, BLD[Math.floor(Math.random() * BLD.length)], w, h, 8 + Math.random() * 2, s0.side * (5.4 + w / 2), 0, s0.z);
         });
         return;
       }
       var cz = g.position.z, cmix = chinaAt(cz);
       g.userData.road.material = W.hoodRoad;
       g.userData.walks.forEach(function (w) { w.material = cmix > 0.5 ? W.chinaWalk : W.hoodWalk; });
-      g.userData.blds.forEach(function (b) {
-        var sd = b.userData.side, lz = b.position.z, china = Math.random() < chinaAt(cz + lz);
+      g.userData.blds.forEach(function (s0) {
+        var sd = s0.side, lz = s0.z, china = Math.random() < chinaAt(cz + lz);
         var w = 4 + Math.random() * 3.5, h = china ? 5 + Math.random() * 7 : 5 + Math.random() * 11, d = 8 + Math.random() * 1.5;
-        b.scale.set(w, h, d); b.position.x = sd * (5.4 + w / 2);
+        var b = put(deco, unitBox, BLD[0], w, h, d, sd * (5.4 + w / 2), 0, lz);
         var face = sd * 5.4 - sd * 0.02;                      // the side of the building facing the street
         if (china) {
           b.material = W.china[Math.floor(Math.random() * W.china.length)];
@@ -553,6 +615,10 @@
       } else if (type === 'ticket') {
         g.add(new T.Mesh(new T.PlaneGeometry(0.8, 0.42), M.ticket));
         g.userData.d = 0.4;
+      }
+      if (type !== 'ticket') {
+        var parts = g; g = new T.Group(); g.userData = parts.userData; bake(parts, g);
+        parts.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
       }
       g.userData.type = type; g.userData.pool = type + (type === 'ticket' ? '' : ':' + (skin || '')); scene.add(g); return g;
     }
@@ -763,19 +829,24 @@
     function bump() { hudBox.classList.remove('pop'); void hudBox.offsetWidth; hudBox.classList.add('pop'); }
 
     /* ---------- loop ---------- */
-    var raf = 0, last = 0, running = true;
+    var raf = 0, last = 0, running = true, perf = { t: 0, n: 0 };
     function frame(t) {
       if (!running) return;
       raf = requestAnimationFrame(frame);
       if (document.hidden) { last = t; return; }
-      var dt = Math.min(1 / 30, (t - (last || t)) / 1000); last = t;
+      var raw = (t - (last || t)) / 1000, dt = Math.min(1 / 30, raw); last = t;
+      // if the phone keeps missing frames while you run, draw at a lower resolution
+      if (state === 'play' && raw > 0 && raw < 0.5) {
+        perf.t += raw; perf.n++;
+        if (perf.t > 2) { if (perf.t / perf.n > 0.024 && prCap > 0.75) { prCap = Math.max(0.75, prCap - 0.25); resize(); } perf.t = perf.n = 0; }
+      }
       update(dt);
       renderer.render(scene, cam);
     }
     raf = requestAnimationFrame(frame);
     title();
 
-    OS.debugDash = { god: false, pick: function (i) { pick(i); }, P: function () { return P; }, world: function () { return world; }, act: act, start: start, state: function () { return { state: state, tix: tix, dist: dist, speed: speed, P: P, live: live.length }; }, crash: crash, live: function () { return live.filter(function (o) { return o.visible; }).map(function (o) { return { t: o.userData.type, x: o.position.x, y: o.position.y, z: o.position.z }; }); } };
+    OS.debugDash = { god: false, info: function () { return { pr: renderer.getPixelRatio(), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, progs: (renderer.info.programs || []).length }; }, pick: function (i) { pick(i); }, P: function () { return P; }, world: function () { return world; }, act: act, start: start, state: function () { return { state: state, tix: tix, dist: dist, speed: speed, P: P, live: live.length }; }, crash: crash, live: function () { return live.filter(function (o) { return o.visible; }).map(function (o) { return { t: o.userData.type, x: o.position.x, y: o.position.y, z: o.position.z }; }); } };
     return {
       back: function () { if (state === 'play') { crash(); return true; } return false; },
       close: function () {
@@ -789,7 +860,7 @@
         Object.keys(cmCache).forEach(function (k) { var e = cmCache[k]; if (e && typeof e === 'object') e.models.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.isMesh) [].concat(o.material).forEach(function (mt) { if (mt.map) mt.map.dispose(); mt.dispose(); }); }); });
         function dm(m) { if (m.map) m.map.dispose(); m.dispose(); }
         [W, O].forEach(function (set) { Object.keys(set).forEach(function (k) { [].concat(set[k]).forEach(dm); }); });
-        GRAF.concat(HOOD_SIGNS, CHINA_SIGNS, CHINA_WIDE, [GATE_SIGN]).forEach(dm);
+        dm(SHEET); Object.keys(bakeMats).forEach(function (k) { bakeMats[k].dispose(); });
         [UB, UBb, UP, ROOF, LANT].forEach(function (gm) { gm.dispose(); });
         [brickTex, chinaWinTex, tileTex, crackTex, copSignTex, noLoiterTex, fuTex, goldStripeTex, fenceTex].forEach(function (t) { t.dispose(); });
         Object.keys(M).forEach(function (k) { M[k].dispose(); }); BLD.forEach(function (m) { m.dispose(); });
