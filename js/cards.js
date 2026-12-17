@@ -181,6 +181,7 @@ window.TCG = {
     match3:     { event: "game-over:match3",    field: "boards", per: 0.1, label: "Match Killer" },   // 10 per board cleared
     nickrun:    { event: "game-over:nickrun",   field: "meters", per: 50, label: "Nick Run" },
     ticketdash: { event: "game-over:ticketdash", field: "tickets", per: 1, label: "Open Mic Run" },   // every ticket grabbed = 1 Drink Ticket
+    ticketdash2: { event: "game-over:ticketdash2", field: "tickets", per: 1, label: "Open Mic Run 2" },
     roccokart:  { event: "game-over:roccokart", field: "tickets", per: 1, label: "Rocco Kart 69" },   // tickets by finishing place and engine class (see js/apps/roccokart.js)
     ruffryderz: { event: "game-over:ruffryderz", field: "tickets", per: 1, noCap: true, label: "Ruff Ryderz" },   // 1000 for finishing a whole track; noCap = never halved by dailySoftCap (see js/apps/ruffryderz.js)
     nickcanon:  { event: "game-over:nickcanon", field: "tickets", per: 1, noCap: true, label: "Nick Canon" },   // 1000 for clearing a whole 10-level run; noCap = never halved by dailySoftCap (see js/apps/nickcanon.js)

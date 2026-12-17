@@ -3,12 +3,10 @@
    Pick a runner on the title screen; each one has their own world:
      Kill Bill Bill  -> Bill City (the original street)
      Shaolin Josh    -> the hood, blending into Chinatown and back, forever
-     Mayor Will      -> an old newspaper political cartoon   (js/apps/ticketdash/cartoon.js, loaded only when picked)
-     Tidey           -> the Spin Cycle, a laundromat on a trip (js/apps/ticketdash/trip.js, loaded only when picked)
    Swipe left / right to change lanes, up (or tap) to jump, down to slide.
    Every ticket you grab is a Drink Ticket for the CSK TCG / Killmiibos shop.
 
-   Runner models: media/games/ticketdash/runner.glb (Bill), josh.glb (Josh), will.glb (Will), tidey.glb (Tidey).
+   Runner models: media/games/ticketdash/runner.glb (Bill), josh.glb (Josh).
    The worlds and obstacles are all built in code.
    3D library: js/lib/three.min.js (loads only when the game opens)
    Settings: js/content.js -> games.ticketdash
@@ -29,16 +27,12 @@
     pomColor: '#ff3b3b',   // the pom-pom on the mask
     signText: 'LOW CLEARANCE',
     rewards: [],           // { tickets: 100, action: {...} } best run ever, once
-    // who you can run as. world: 'city' (Bill's street), 'hoodtown' (hood <-> Chinatown), 'cartoon' or 'trip' (their own files).
+    // who you can run as. world: 'city' (Bill's street) or 'hoodtown' (hood <-> Chinatown).
     // model: a GLB with a run animation (jump / slide / idle optional). Missing file = the built-in guy.
     runners: [
       { id: 'bill', name: 'Kill Bill Bill', world: 'city', worldName: 'Bill City', model: null },          // null = uses "model" above
       { id: 'josh', name: 'Shaolin Josh', world: 'hoodtown', worldName: 'The Hood \u00b7 Chinatown', model: 'media/games/ticketdash/josh.glb',
-        bodyColor: '#f2b414', maskColor: '#1a1210', pomColor: '#3a2416' },
-      { id: 'will', name: 'Mayor Will', world: 'cartoon', worldName: 'The Political Cartoon', model: 'media/games/ticketdash/will.glb',
-        bodyColor: '#1d1d22', maskColor: '#f0c9a0', pomColor: '#efe2b8' },
-      { id: 'tidey', name: 'Tidey', world: 'trip', worldName: 'The Spin Cycle', model: 'media/games/ticketdash/tidey.glb',
-        bodyColor: '#ff5a1f', maskColor: '#e8231a', pomColor: '#f2f2f2' }
+        bodyColor: '#f2b414', maskColor: '#1a1210', pomColor: '#3a2416' }
     ]
   };
   function cfg() { var g = (C.games || {})[ID] || {}, o = {}, k; for (k in DEFAULTS) o[k] = DEFAULTS[k]; for (k in g) o[k] = g[k]; return o; }
@@ -166,7 +160,7 @@
     var bakeMats = {};
     function bakeMat(src) {
       var basic = !!src.isMeshBasicMaterial;
-      var key = (basic ? 'b' : 'p') + (src.map ? src.map.uuid : '-') + (src.transparent ? 't' : '') + (src.alphaTest || '') + ('s' + src.side) + (basic ? '' : src.shininess);
+      var key = (basic ? 'b' : 'p') + (src.map ? src.map.uuid : '-') + (src.transparent ? 't' : '') + (src.alphaTest || '') + (src.side === T.DoubleSide ? 'd' : '') + (basic ? '' : src.shininess);
       if (!bakeMats[key]) bakeMats[key] = basic
         ? new T.MeshBasicMaterial({ map: src.map || null, vertexColors: true, transparent: src.transparent, alphaTest: src.alphaTest, side: src.side })
         : new T.MeshPhongMaterial({ map: src.map || null, vertexColors: true, flatShading: true, shininess: src.shininess, specular: src.specular });
@@ -291,20 +285,10 @@
         if (acts.run) acts.run.stop();
         ['jump', 'slide', 'fall'].forEach(function (k) { if (acts[k]) { acts[k].setLoop(T.LoopOnce); acts[k].clampWhenFinished = true; } });
         cmCache[r.id] = { holder: holder, turn: turn, mixer: mixer, acts: acts, cur: null, models: m };
-        if (runner === r) showModel(cmCache[r.id]); else dropModel(r.id);
-      }, null, function () { if (cmCache[r.id] === 'loading') cmCache[r.id] = 'none'; });
-    }
-    function dropModel(id) {                       // free a runner model that isn't picked any more
-      var e = cmCache[id];
-      if (e && typeof e === 'object') {
-        if (CM === e) showModel(null);
-        e.mixer.stopAllAction();
-        e.models.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.isMesh) [].concat(o.material).forEach(function (mt) { if (mt.map) mt.map.dispose(); mt.dispose(); }); });
-      }
-      if (e !== 'loading') delete cmCache[id];
+        if (runner === r) showModel(cmCache[r.id]);
+      }, null, function () { cmCache[r.id] = 'none'; });
     }
     function useRunner(r) {
-      Object.keys(cmCache).forEach(function (id) { if (id !== r.id) dropModel(id); });
       runner = r; tintBuiltIn(r);
       if (!(r.id in cmCache)) loadModel(r);
       showModel(cmCache[r.id]);
@@ -342,11 +326,10 @@
       return Math.min(into, 1 - smooth((s - (ZONE * 2 - BLEND / 2)) / BLEND));
     }
     var world = 'city';
-    var WM = null, tracked = null;                // a world loaded from its own file (cartoon, trip)
-    function skinAt(z) { return WM ? WM.skin(z) : world === 'hoodtown' ? (Math.random() < chinaAt(z) ? 'china' : 'hood') : ''; }
+    function skinAt(z) { return world === 'hoodtown' ? (Math.random() < chinaAt(z) ? 'china' : 'hood') : ''; }
 
     var HOOD_SKY = new T.Color(0xb9c2cc), CHINA_SKY = new T.Color(0xffc98a), CITY_SKY = new T.Color(SKY), skyNow = new T.Color(SKY);
-    function skyAt(z) { return WM ? WM.sky(z) : world === 'hoodtown' ? skyNow.copy(HOOD_SKY).lerp(CHINA_SKY, chinaAt(z)) : skyNow.copy(CITY_SKY); }
+    function skyAt(z) { return world === 'hoodtown' ? skyNow.copy(HOOD_SKY).lerp(CHINA_SKY, chinaAt(z)) : skyNow.copy(CITY_SKY); }
 
     /* textures for the hood and Chinatown (all drawn in code) */
     var brickTex = canvasTex(64, 64, function (g, w, h) {
@@ -456,7 +439,7 @@
     var UP = new T.PlaneGeometry(1, 1);
     var ROOF = new T.ConeGeometry(0.72, 1, 4, 1); ROOF.rotateY(Math.PI / 4); ROOF.translate(0, 0.5, 0);
     var LANT = new T.CylinderGeometry(0.22, 0.22, 0.38, 8);
-    function put(parent, geo, m, w, h, d, x, y, z) { var o = new T.Mesh(geo, m.atlas ? (m.mat || SHEET) : m); if (m.atlas) o.userData.uv = m.atlas; o.scale.set(w, h, d); o.position.set(x, y, z); parent.add(o); return o; }
+    function put(parent, geo, m, w, h, d, x, y, z) { var o = new T.Mesh(geo, m.atlas ? SHEET : m); if (m.atlas) o.userData.uv = m.atlas; o.scale.set(w, h, d); o.position.set(x, y, z); parent.add(o); return o; }
 
     /* ---------- the street: chunks that leapfrog forward ---------- */
     var CH = 30, NCH = 6, chunks = [];
@@ -468,7 +451,10 @@
       [-1, 1].forEach(function (sd) {
         var wk = box(2, 0.25, CH, M.walk, sd * 4.2, 0.075, 0); g.add(wk); g.userData.walks.push(wk);
       });
-      g.userData.flat = new T.Group(); g.add(g.userData.flat); bakeFlat(g);
+      var flat = new T.Group();
+      [-1, 1].forEach(function (sd) { put(flat, UB, M.curb, 0.2, 0.3, CH, sd * 3.2, 0.1, 0); });
+      for (var li = 0; li < 5; li++) { put(flat, UB, M.line, 0.1, 0.02, 2.2, -1, 0.01, -CH / 2 + 3 + li * 6); put(flat, UB, M.line, 0.1, 0.02, 2.2, 1, 0.01, -CH / 2 + 3 + li * 6); }
+      bake(flat, g);
       g.userData.blds = [];
       [-1, 1].forEach(function (sd) {
         for (var bi = 0; bi < 3; bi++) g.userData.blds.push({ side: sd, z: -CH / 2 + 5 + bi * 10 });
@@ -477,12 +463,6 @@
       g.position.z = -ci * CH; scene.add(g); chunks.push(g);
       dressChunk(g);
     }
-    function bakeFlat(g) {                          // curbs and lane lines: baked once per world, not every chunk
-      var flat = new T.Group(), cm = WM && WM.curb || M.curb, lm = WM && WM.line || M.line;
-      [-1, 1].forEach(function (sd) { put(flat, UB, cm, 0.2, 0.3, CH, sd * 3.2, 0.1, 0); });
-      for (var li = 0; li < 5; li++) { put(flat, UB, lm, 0.1, 0.02, 2.2, -1, 0.01, -CH / 2 + 3 + li * 6); put(flat, UB, lm, 0.1, 0.02, 2.2, 1, 0.01, -CH / 2 + 3 + li * 6); }
-      clearBaked(g.userData.flat); bake(flat, g.userData.flat);
-    }
     function dressChunk(g) {
       var tmp = new T.Group();
       dressInto(g, tmp);
@@ -490,7 +470,6 @@
       bake(tmp, g.userData.deco);
     }
     function dressInto(g, deco) {
-      if (WM) { WM.dress(g, deco); return; }
       if (world !== 'hoodtown') {
         g.userData.road.material = M.road; g.userData.walks.forEach(function (w) { w.material = M.walk; });
         g.userData.blds.forEach(function (s0) {
@@ -573,66 +552,6 @@
       world = w;
       chunks.forEach(function (g) { dressChunk(g); });
     }
-    /* worlds in their own files: fetched only when their runner is picked, thrown away when you switch */
-    var WORLD_FILE = { cartoon: 'js/apps/ticketdash/cartoon.js', trip: 'js/apps/ticketdash/trip.js' };
-    function own(kind, o) { if (tracked) tracked[kind].push(o); return o; }
-    function makeSheet(w, h) {
-      var c = document.createElement('canvas'); c.width = w; c.height = h;
-      var g = c.getContext('2d'), x = 0, y = 0, rowH = 0;
-      var tex = own('tex', new T.CanvasTexture(c)); tex.magFilter = T.NearestFilter;
-      var m = own('mats', new T.MeshBasicMaterial({ map: tex, alphaTest: 0.1 }));
-      return { mat: m, tex: tex, add: function (w2, h2, draw) {
-        if (x + w2 > w) { x = 0; y += rowH + 2; rowH = 0; }
-        g.save(); g.translate(x, y); g.beginPath(); g.rect(0, 0, w2, h2); g.clip(); draw(g, w2, h2); g.restore();
-        var r = { atlas: [(x + 0.5) / w, 1 - (y + h2 - 0.5) / h, (x + w2 - 0.5) / w, 1 - (y + 0.5) / h], mat: m };
-        x += w2 + 2; rowH = Math.max(rowH, h2); tex.needsUpdate = true; return r;
-      } };
-    }
-    function loadWorldFile(id) {
-      if (!WORLD_FILE[id] || (window.TD_WORLDS && window.TD_WORLDS[id])) return Promise.resolve();
-      return new Promise(function (res, rej) {
-        var sc = document.createElement('script'); sc.src = OS.url(WORLD_FILE[id]);
-        sc.onload = function () { res(); }; sc.onerror = function () { sc.remove(); rej(new Error(id)); };
-        document.head.appendChild(sc);
-      });
-    }
-    var API = null;
-    function useWorld(id) {
-      if (WM && world === id) return;
-      dropFileWorld();
-      if (WORLD_FILE[id] && window.TD_WORLDS && window.TD_WORLDS[id]) {
-        API = API || {
-          T: T, box: box, put: put, UB: UB, UBb: UBb, UP: UP, unitBox: unitBox, CH: CH, M: M, BLD: BLD, scene: scene, makeSheet: makeSheet,
-          any: function (a) { return a[Math.floor(Math.random() * a.length)]; },
-          canvasTex: function (w, h, d) { return own('tex', canvasTex(w, h, d)); },
-          mat: function (c, o) { return own('mats', mat(c, o)); },
-          basic: function (o) { return own('mats', new T.MeshBasicMaterial(o)); },
-          phong: function (o) { return own('mats', new T.MeshPhongMaterial(o)); },
-          geo: function (g) { return own('geos', g); }
-        };
-        tracked = { tex: [], mats: [], geos: [] };
-        WM = window.TD_WORLDS[id](API);
-      }
-      world = WORLD_FILE[id] && WM ? id : (WORLD_FILE[id] ? 'city' : id);
-      chunks.forEach(function (g) { bakeFlat(g); });
-    }
-    function dropFileWorld() {                      // throw away everything a file world made
-      if (!WM) return;
-      live.slice().forEach(free); live = [];
-      WM.skins.forEach(function (sk) {
-        Object.keys(pools).forEach(function (k) {
-          if (k.split(':')[1] !== sk) return;
-          pools[k].forEach(function (o) { scene.remove(o); o.traverse(function (c) { if (c.geometry) c.geometry.dispose(); }); });
-          delete pools[k];
-        });
-      });
-      chunks.forEach(function (g) { clearBaked(g.userData.deco); });
-      var gone = tracked.tex;
-      Object.keys(bakeMats).forEach(function (k) { var bm = bakeMats[k]; if (bm.map && gone.indexOf(bm.map) >= 0) { bm.dispose(); delete bakeMats[k]; } });
-      if (WM.dispose) WM.dispose();
-      tracked.tex.forEach(function (t) { t.dispose(); }); tracked.mats.forEach(function (m) { m.dispose(); }); tracked.geos.forEach(function (g) { g.dispose(); });
-      WM = null; tracked = null;
-    }
 
     /* ---------- obstacles + tickets (pooled) ---------- */
     var pools = {}, live = [];
@@ -644,8 +563,7 @@
     };
     function make(type, skin) {
       var g = new T.Group();
-      if (WM && WM.make(type, g, skin)) { /* built by the world's own file */ }
-      else if (skin === 'hood' && type === 'block') {
+      if (skin === 'hood' && type === 'block') {
         if (Math.random() < 0.5) {                                          // beat-up car parked in the lane
           var cm = O.car[Math.floor(Math.random() * O.car.length)];
           g.add(box(1.7, 0.75, 2.7, cm, 0, 0.62, 0)); g.add(box(1.5, 0.6, 1.4, O.glass, 0, 1.3, 0.15)); g.add(box(1.52, 0.08, 1.42, cm, 0, 1.64, 0.15));
@@ -700,8 +618,7 @@
       }
       if (type !== 'ticket') {
         var parts = g; g = new T.Group(); g.userData = parts.userData; bake(parts, g);
-        var keep = WM && WM.shared || [];
-        parts.traverse(function (o) { if (o.geometry && keep.indexOf(o.geometry) < 0) o.geometry.dispose(); });
+        parts.traverse(function (o) { if (o.geometry) o.geometry.dispose(); });
       }
       g.userData.type = type; g.userData.pool = type + (type === 'ticket' ? '' : ':' + (skin || '')); scene.add(g); return g;
     }
@@ -743,7 +660,7 @@
     /* ---------- game state ---------- */
     function bestKey() { return ID + ':best' + (runner && runner.id !== 'bill' ? ':' + runner.id : ''); }   // Bill keeps the old best
     var pickI = Math.max(0, RUNNERS.map(function (r) { return r.id; }).indexOf(OS.store.get(ID + ':runner', RUNNERS[0].id)));
-    useRunner(RUNNERS[pickI]); if (!WORLD_FILE[runner.world]) setWorld(runner.world || 'city');
+    useRunner(RUNNERS[pickI]); setWorld(runner.world || 'city');
     var state = 'title', best = OS.store.get(bestKey(), { tickets: 0, meters: 0 });
     var P, speed, dist, tix, runT, overT, phase = 0, camShake = 0;
     function reset() {
@@ -769,7 +686,7 @@
         '<p>Swipe ← → to switch lanes<br>Swipe ↑ or tap to jump · swipe ↓ to slide</p>' +
         '<p class="td-best">Best: <b>' + best.tickets + '</b> tickets · ' + best.meters + ' m</p>' +
         '<p class="td-pay">Every ticket you grab is a Drink Ticket.</p>' +
-        '<button class="td-go"' + (ready ? '' : ' disabled') + '>' + (ready ? 'RUN' : 'LOADING…') + '</button></div>';
+        '<button class="td-go">RUN</button></div>';
       over.querySelector('.td-go').onclick = function (e) { e.stopPropagation(); start(); };
       if (many) {
         over.querySelector('.td-prev').onclick = function (e) { e.stopPropagation(); pick(-1); };
@@ -778,28 +695,12 @@
     }
     function pick(step) {
       pickI = (pickI + step + RUNNERS.length) % RUNNERS.length;
-      OS.store.set(ID + ':runner', RUNNERS[pickI].id);
-      SFX.lane(); select(RUNNERS[pickI]);
-    }
-    var ready = true, selTok = 0;
-    function select(r) {
-      var tok = ++selTok, wid = r.world || 'city';
-      useRunner(r);
+      useRunner(RUNNERS[pickI]); OS.store.set(ID + ':runner', runner.id);
       best = OS.store.get(bestKey(), { tickets: 0, meters: 0 });
-      if (!WORLD_FILE[wid]) {                       // built-in worlds: switch straight away
-        ready = true;
-        if (world !== wid || WM) { useWorld(wid); world = wid; reset(); }
-        title(); return;
-      }
-      ready = !!(WM && world === wid); title();
-      loadWorldFile(wid).then(function () {
-        if (tok !== selTok || !running) return;
-        if (!(WM && world === wid)) { useWorld(wid); reset(); }
-        ready = true; if (state === 'title') title();
-      }).catch(function () { if (tok === selTok && running) { ready = true; if (state === 'title') title(); } });
+      if (world !== (runner.world || 'city')) { world = runner.world || 'city'; reset(); }
+      SFX.lane(); title();
     }
     function start() {
-      if (!ready) return;
       reset(); state = 'play'; over.className = 'td-over'; over.innerHTML = ''; root.classList.remove('td-title');
       SFX.start(); OS.emit('game-start:' + ID);
     }
@@ -919,7 +820,6 @@
       if (camShake > 0) { camShake -= dt; cam.position.x += (Math.random() - 0.5) * camShake; cam.position.y += (Math.random() - 0.5) * camShake; }
       look.x += (lx - look.x) * ck; look.y += (ly - look.y) * ck; look.z = lz;
       cam.lookAt(look);
-      if (WM && WM.anim) WM.anim(dt, P);
       if (world !== 'city') { var sk = skyAt(P.z - 20); scene.background.lerp(sk, Math.min(1, dt * 2)); scene.fog.color.copy(scene.background); }
       sun.position.set(P.x + 3, 10, P.z - 4); sun.target.position.set(P.x, 0, P.z - 8); sun.target.updateMatrixWorld();
     }
@@ -944,7 +844,7 @@
       renderer.render(scene, cam);
     }
     raf = requestAnimationFrame(frame);
-    select(RUNNERS[pickI]);
+    title();
 
     OS.debugDash = { god: false, info: function () { return { pr: renderer.getPixelRatio(), calls: renderer.info.render.calls, tris: renderer.info.render.triangles, geos: renderer.info.memory.geometries, progs: (renderer.info.programs || []).length }; }, pick: function (i) { pick(i); }, P: function () { return P; }, world: function () { return world; }, act: act, start: start, state: function () { return { state: state, tix: tix, dist: dist, speed: speed, P: P, live: live.length }; }, crash: crash, live: function () { return live.filter(function (o) { return o.visible; }).map(function (o) { return { t: o.userData.type, x: o.position.x, y: o.position.y, z: o.position.z }; }); } };
     return {
@@ -958,7 +858,6 @@
           if (o.isMesh && o.userData.own) [].concat(o.material).forEach(function (mt) { if (mt.map) mt.map.dispose(); mt.dispose(); });
         });
         Object.keys(cmCache).forEach(function (k) { var e = cmCache[k]; if (e && typeof e === 'object') e.models.traverse(function (o) { if (o.geometry) o.geometry.dispose(); if (o.isMesh) [].concat(o.material).forEach(function (mt) { if (mt.map) mt.map.dispose(); mt.dispose(); }); }); });
-        dropFileWorld();
         function dm(m) { if (m.map) m.map.dispose(); m.dispose(); }
         [W, O].forEach(function (set) { Object.keys(set).forEach(function (k) { [].concat(set[k]).forEach(dm); }); });
         dm(SHEET); Object.keys(bakeMats).forEach(function (k) { bakeMats[k].dispose(); });
