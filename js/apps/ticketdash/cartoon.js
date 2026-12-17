@@ -6,7 +6,7 @@
   'use strict';
   var T = A.T, canvasTex = A.canvasTex, mat = A.mat, box = A.box, put = A.put, any = A.any;
   var UB = A.UB, UBb = A.UBb, UP = A.UP, unitBox = A.unitBox, CH = A.CH, M = A.M, BLD = A.BLD;
-  var S = A.makeSheet(512, 512), sheetAdd = S.add, SHEET = S.mat;
+  var S = A.makeSheet(512, 1024), sheetAdd = S.add, SHEET = S.mat;
     /* ---------- Mayor Will's world: an old newspaper political cartoon ----------
        Flat printed colours on cream paper, ink outlines round everything, cross-hatching,
        civic buildings with columns and domes, bunting, campaign banners and labelled obstacles
