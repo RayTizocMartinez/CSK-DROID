@@ -115,7 +115,18 @@
     var cam = new T.PerspectiveCamera(62, 0.56, 0.1, 140);
     scene.add(new T.HemisphereLight(0xffffff, 0x7c8796, 0.95));
     var sun = new T.DirectionalLight(0xffffff, 0.75); sun.position.set(3, 10, -4); scene.add(sun);
-    var prCap = 1.5;          // sharpness cap; drops by itself on phones that can't keep up
+    // Graphics setting (on the title screen): how sharp, and how far down the street it draws.
+    var QUALITY = [
+      { name: 'Smooth', pr: 0.75, fog: [24, 62], far: 70 },
+      { name: 'Balanced', pr: 1, fog: [30, 84], far: 92 },
+      { name: 'Sharp', pr: 1.5, fog: [38, 105], far: 140 }
+    ];
+    var qi = Math.max(0, Math.min(2, OS.store.get(ID + ':quality', 1)));
+    var prCap = QUALITY[qi].pr;          // sharpness cap; drops by itself on phones that can't keep up
+    function applyQuality() {
+      var q = QUALITY[qi]; prCap = q.pr; scene.fog.near = q.fog[0]; scene.fog.far = q.fog[1];
+      cam.far = q.far; cam.updateProjectionMatrix(); resize();
+    }
     function resize() {
       var w = root.clientWidth || 320, h = root.clientHeight || 560;
       renderer.setPixelRatio(Math.min(prCap, (window.devicePixelRatio || 1) * (OS.scale || 1)));
@@ -686,8 +697,12 @@
         '<p>Swipe ← → to switch lanes<br>Swipe ↑ or tap to jump · swipe ↓ to slide</p>' +
         '<p class="td-best">Best: <b>' + best.tickets + '</b> tickets · ' + best.meters + ' m</p>' +
         '<p class="td-pay">Every ticket you grab is a Drink Ticket.</p>' +
+        '<button class="td-q" style="display:block;margin:0 auto 8px;border:0;background:none;color:#667;font-family:inherit;font-weight:600;font-size:13px;text-decoration:underline">Graphics: ' + QUALITY[qi].name + '</button>' +
         '<button class="td-go">RUN</button></div>';
       over.querySelector('.td-go').onclick = function (e) { e.stopPropagation(); start(); };
+      over.querySelector('.td-q').onclick = function (e) {
+        e.stopPropagation(); qi = (qi + 1) % QUALITY.length; OS.store.set(ID + ':quality', qi); applyQuality(); SFX.lane(); title();
+      };
       if (many) {
         over.querySelector('.td-prev').onclick = function (e) { e.stopPropagation(); pick(-1); };
         over.querySelector('.td-next').onclick = function (e) { e.stopPropagation(); pick(1); };
@@ -701,6 +716,7 @@
       SFX.lane(); title();
     }
     function start() {
+      fpsT = fpsN = 0;
       reset(); state = 'play'; over.className = 'td-over'; over.innerHTML = ''; root.classList.remove('td-title');
       SFX.start(); OS.emit('game-start:' + ID);
     }
@@ -721,6 +737,7 @@
         state = 'over'; over.className = 'td-over on';
         over.innerHTML = '<div class="td-card"><h2>WIPEOUT</h2>' +
           '<div class="td-big"><i></i>' + tix + '</div><p>' + m + ' m</p>' +
+          '<p style="font-size:11px;color:#889;margin:2px 0 6px">' + (fpsN ? Math.round(fpsN / fpsT) : '--') + ' fps · ' + QUALITY[qi].name + '</p>' +
           (newBest && tix ? '<p class="td-new">NEW BEST!</p>' : '<p class="td-best">Best: ' + best.tickets + ' tickets</p>') +
           '<button class="td-go">RUN AGAIN</button></div>';
         over.querySelector('.td-go').onclick = function (e) { e.stopPropagation(); start(); };
@@ -829,20 +846,23 @@
     function bump() { hudBox.classList.remove('pop'); void hudBox.offsetWidth; hudBox.classList.add('pop'); }
 
     /* ---------- loop ---------- */
-    var raf = 0, last = 0, running = true, perf = { t: 0, n: 0 };
+    var raf = 0, last = 0, running = true, perf = { t: 0, n: 0 }, fpsT = 0, fpsN = 0;
     function frame(t) {
       if (!running) return;
       raf = requestAnimationFrame(frame);
       if (document.hidden) { last = t; return; }
-      var raw = (t - (last || t)) / 1000, dt = Math.min(1 / 30, raw); last = t;
+      var raw = (t - (last || t)) / 1000, dt = Math.min(1 / 20, raw); last = t;
+      if (state === 'play' && raw > 0 && raw < 0.5) { fpsT += raw; fpsN++; }
       // if the phone keeps missing frames while you run, draw at a lower resolution
       if (state === 'play' && raw > 0 && raw < 0.5) {
         perf.t += raw; perf.n++;
         if (perf.t > 2) { if (perf.t / perf.n > 0.024 && prCap > 0.75) { prCap = Math.max(0.75, prCap - 0.25); resize(); } perf.t = perf.n = 0; }
       }
-      update(dt);
+      // a slow frame is split in two, so the game keeps real speed instead of going slow-motion
+      if (dt > 1 / 40) { update(dt / 2); update(dt / 2); } else update(dt);
       renderer.render(scene, cam);
     }
+    applyQuality();
     raf = requestAnimationFrame(frame);
     title();
 
